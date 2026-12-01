@@ -1,0 +1,33 @@
+schema: neurips26-repro/v1
+paper:
+  id: "2606.19145"
+  official_code:
+    url: https://github.com/richtertill/OrthoReg
+    sha: b535dabf44e8993ae75d45bcdeb8dc761eae87c2
+env:
+  kind: pip
+  base_image: python@sha256:019e31cc1f52e4139d338bca44f27b71339a9da261738fd80fab9cf4595152fc
+compute:
+  hardware: NVIDIA L4 (planned)
+  gpu_hours: null  # TODO: fill after real run
+  job_ids: []  # TODO: fill after real run
+claims:
+  - id: "2606.19145/pendulum_table1"  # TODO: confirm the organizer's canonical claim ID
+    anchor: Table 1, damped pendulum with medium library mismatch
+    scale: full
+    entrypoint: claims/pendulum_table1/run.sh
+    runtime_s: null  # TODO: fill after real run
+    verdict: inconclusive  # TODO: fill after real run
+    confidence: null  # TODO: fill after real run
+    justification: Initialized. The paired fit suite is pending.
+    # TODO: fill after real run and write claims/pendulum_table1/results.json
+provenance:
+  harness: codex
+  models: [gpt-6.2-sol]
+  human_involvement: steering
+  consulted_other_repros: false
+  # TODO: link the scrubbed trace before submission
+consent:
+  license: null  # TODO: record the submitter's chosen license
+  pii_scrubbed: false  # TODO: review the trace and logs
+  terms_accepted: false  # TODO: record the submitter's acceptance
