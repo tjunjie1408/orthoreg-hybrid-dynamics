@@ -1,0 +1,23 @@
+{
+  "run_id": "pendulum-suite-v2",
+  "function_call_id": "fc-01M8RJ7TK0P1RD38ZVWXF5N9G2",
+  "input_id": "in-01M8RJ7TK9DCWQCCSF7C7P7B43:1796120767100-0",
+  "first_attempt": {
+    "function_call_id": "fc-01M8RGYVA37B2EP8KDJCH7M0Z4",
+    "input_id": "in-01M8RGYVACBKTBYRQ19RJJE8VZ:1796119424358-0",
+    "started_at_unix": 1796119427.3627586
+  },
+  "finished_at_unix": 1796120791.3276684,
+  "seconds": 20.055727005004883,
+  "end_to_end_seconds": 1363.9649097919464,
+  "started_at_unix": 1796120771.2719414,
+  "fit_count": 15,
+  "dispatched_after_pilot": 0,
+  "rate_usd_per_hour": 1.15,
+  "pilot": {
+    "seconds": 130.43835163116455,
+    "gpu": "NVIDIA L4",
+    "peak_rss_mib": 3886.7109375,
+    "peak_cuda_mib": 1187.1376953125
+  }
+}

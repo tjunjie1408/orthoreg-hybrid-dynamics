@@ -7,7 +7,7 @@ claim=claims/pendulum_table1
 upstream="$PWD/data/upstream/OrthoReg"
 output=${RUN_DIR:-"$claim/logs/local"}
 audit="$claim/src/audit_orthoreg.py"
-export PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg
+export PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg TQDM_DISABLE=1
 unset WANDB_ENTITY
 
 case "${1:-}" in
@@ -47,11 +47,11 @@ export PYTHONPATH="$upstream${PYTHONPATH:+:$PYTHONPATH}"
 
 for seed in "${seeds[@]}"; do
     for arm in "${arms[@]}"; do
-        mkdir -p -- "$output/$arm"
         fit_dir="$output/$arm/$seed"
-        mkdir -- "$fit_dir"
+        [[ ! -f "$fit_dir/audit.json" ]] || continue
+        mkdir -p -- "$fit_dir"
         python -u "$audit" fit "$fit_dir" "$arm" "$seed" "$upstream" "$revision" 2>&1 |
-            tee "$fit_dir/run.log"
+            tee -a "$fit_dir/run.log"
     done
 done
 

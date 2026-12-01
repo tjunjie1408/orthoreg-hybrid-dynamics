@@ -26,4 +26,9 @@ data/raw/
 data/cache/
 wandb/
 outputs/
+*.ckpt
 *.log
+!claims/pendulum_table1/logs/*.log
+!claims/pendulum_table1/logs/**/*.log
+claims/pendulum_table1/logs/local/
+claims/pendulum_table1/logs/pilot/

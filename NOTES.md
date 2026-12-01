@@ -13,7 +13,7 @@ If a learned residual can reuse physics represented in a symbolic library, the f
 | In-library support F1 | 0.43 | 0.61 | 0.93 |
 | Active coefficient slots | 11.4 | 6.8 | 3.6 |
 
-These are published central values. The local fits have yet to run. The primary contrast is OrthoReg versus L2 within each seed. Pure symbolic is a reference arm. [Table 1](https://arxiv.org/html/2606.19145v2#S5.T1)
+These are the published Table 1 central values. The primary contrast is OrthoReg versus L2 within each seed, with pure symbolic as a reference. Table 4's medium-mismatch block gives different OOD-T3 values after applying the printed scale factors. The numerical comparison uses Table 1 as its anchor. [Table 1](https://arxiv.org/html/2606.19145v2#S5.T1) · [Table 4](https://arxiv.org/html/2606.19145v2#A5.T4)
 
 ## Pass 2 · Data, model, and evaluation
 
@@ -30,7 +30,7 @@ These are published central values. The local fits have yet to run. The primary 
 | Additive prediction `ΘW + g` and Eq. 7 objective | [experiment.py L154–175](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L154-L175), [L191–238](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L191-L238) | Use upstream model and training objective. Score the final phase-1 weights. |
 | OrthoReg `Σⱼₖ [(Θᵀg)ⱼₖ/N]²` and L2 `meanᵢ Σₖ gᵢₖ²` | [orthoreg.py L58–84](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/regularization/orthoreg.py#L58-L84), [experiment.py L177–189](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L177-L189) | Flatten trajectory and time axes. Use raw features and all output channels. The hand-calculated cross-moments `[[1,1],[0,3]]` give a penalty of 11 before λ. |
 | Smoothed derivative targets | [utils.py L74–93](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/data/datasets/utils.py#L74-L93), [datamodule.py L69–79](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/data/datamodule.py#L69-L79) | Export scores on the released smoothed targets and on the analytic field from Eq. 9. Appendix G.1 describes ground-truth derivative scoring, while the release passes the configured finite-difference targets into its test step. |
-| Elementwise derivative MSE divided by `meanᵢ(‖dyᵢ‖₂)² + 1e-8` | [experiment.py L201–208](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L201-L208), [L490–507](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L490-L507) | Compute a separate denominator on each split and target type. A printed 1.89 ID cell means 0.0189 raw. A printed 7.90 OOD-T3 cell means 790 raw. |
+| Elementwise derivative MSE divided by `(meanᵢ ‖dyᵢ‖₂)² + 1e-8` | [experiment.py L201–208](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L201-L208), [L490–507](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L490-L507) | Compute a separate denominator on each split and target type. A printed 1.89 ID cell means 0.0189 raw. A printed 7.90 OOD-T3 cell means 790 raw. |
 | Support from `abs(W) > 1e-3` and `F1 = 2 TP / (active + true)` | [experiment.py L39–65](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L39-L65), [L595–597](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/models/experiment.py#L595-L597), [training.yaml L13–16](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/configs/training/training.yaml#L13-L16) | Override the release's 0.045 reporting threshold with the paper's 0.001. Score support post hoc and leave derivative predictions intact. |
 | OOD-T3 without a shifted-data refit | [pendulum.py L219–225](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/data/datasets/pendulum.py#L219-L225), [train.py L167–196](https://github.com/richtertill/OrthoReg/blob/b535dabf44e8993ae75d45bcdeb8dc761eae87c2/orthoreg/training/train.py#L167-L196) | Run the released phase-1 fit, then score the same weights on ID and OOD-T3. Explicitly disable phase 2. |
 
@@ -39,11 +39,28 @@ These are published central values. The local fits have yet to run. The primary 
 - [x] Set the reproduction's dispersion to sample SD (`n−1`, five seeds) for each arm and for the within-seed differences. The pinned experiment instructions mention five-seed error bars. Table 1 and the inspected release leave the paper's printed ± convention unresolved. A printed ±0.00 may reflect rounding.
 - [x] Trace the inner-product penalty to the training objective and test it independently with a two-sample, two-output matrix. Treat the full-library penalty as the separation diagnostic. Its size depends on feature scales and the sampled distribution.
 - [x] Preserve the ID/OOD tradeoff in the output schema. Report the ID derivative error even if support or OOD improves, and keep the pinned ID overlap and paper/release deviations visible.
-- [ ] Run the pilot and all paired fits. Compare higher F1, fewer terms, and lower OOD-T3 error against the paper's directions, alongside the ID cost. Examine the paired deltas and the task card's ~0.15 F1-gap reference before assigning a verdict.
+- [x] Complete all 15 fits and compare paired directions. The observed mean F1 gap of +0.063 falls below the task card's approximate +0.15 reference and the paired sample SD of 0.174.
+
+## Five-seed results
+
+The Table 1 comparison uses the analytic vector field for derivative quantities, following Appendix G.1. The aggregate retains both target variants and three forms of each derivative metric. It stores elementwise MSE, normalized MSE, and Table 1 display values. Numerical agreement bands use one observed sample SD per arm and quantity to describe agreement at the observed seed spread. [Appendix G.1](https://arxiv.org/html/2606.19145v2#A7.SS1) · [Results](claims/pendulum_table1/results.json)
+
+| OrthoReg − L2 within seed | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Support F1 | +0.1270 | −0.0682 | +0.1714 | −0.1667 | +0.2500 |
+| Active terms | −2 | −5 | −3 | −2 | −8 |
+| ID normalized derivative MSE, analytic | +6.272e−6 | +1.009e−4 | +8.985e−7 | +5.274e−6 | +5.663e−7 |
+| OOD-T3 normalized derivative MSE, analytic | +2.060e−4 | +3.844e−4 | +2.178e−4 | +1.084e−4 | +2.233e−4 |
+
+The released setup reproduced the sparser support and higher ID error directions. The F1 gains varied by seed. OOD-T3 error was higher for OrthoReg in all five pairs on both target types. Table 1 remains inconclusive because the released setup differs from the paper's stated time grid, width, and library size, and the sweep cannot isolate the effect of those differences. The unequal symbolic L1 weights also limit attribution to neural regularization alone. `train_matches_id` was true in all 15 audits. [Aggregate and within-seed differences](claims/pendulum_table1/logs/summary.json)
+
+Both hybrids missed the in-library damping term `x1 → x1′` in every seed at the `1e-3` threshold. Pure symbolic retained it in every seed alongside more extra terms. [Coefficient support figure](figures/orthoreg_support_heatmap.png)
+
+All 15 fits used 2,000 epochs on the L4. The collector preserved the original trajectory hashes. Four arm comparisons matched bitwise and six required a cache comparison. Each bounded comparison checked the six original dataset bundles, exact time grids and initial conditions, audit hashes, and maximum absolute differences. The observed maxima were `1.9073486328125e-6` for states and `1.062154769897461e-4` for smoothed derivatives. Aggregation completed from the saved audits after this check. [Suite completion](claims/pendulum_table1/logs/suite-complete.json)
 
 ### ApexPINN and portfolio
 
 For a grey-box ApexPINN extension, define a small operator library for the known physics and let a learned residual cover missing terms. Measure empirical overlap on the same collocation samples before interpreting fitted coefficients as physical parameters. The pendulum comparison suggests testing known-parameter recovery and shifted-condition prediction together, since reducing overlap can come with a fit cost on the observed regime.
 
 - **LinkedIn hook** — Can a neural residual hide the equation you were looking for? Plot paired ID-versus-OOD error arrows on log axes and show the recovered support by seed.
-- **Resume hook after execution** — Reproduced a five-seed PyTorch/Hydra grey-box dynamics comparison on Modal and independently audited sparse support and parameter-shift error. Add measured effects and the observed ID tradeoff after reviewing the logs.
+- **Resume hook** — Audited 15 PyTorch/Hydra pendulum fits on Modal across five seeds. OrthoReg selected four fewer terms on average than L2 and had slightly higher shifted-parameter derivative error in every pair.

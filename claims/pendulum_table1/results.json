@@ -1,0 +1,3013 @@
+{
+  "claim_id": "2606.19145/pendulum_table1",
+  "verdict": "inconclusive",
+  "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "quantities": [
+    {
+      "key": "orthoreg_id_analytic_table_display",
+      "paper_value": 1.89,
+      "measured": [
+        0.0011123483344801712,
+        0.014205397539870839,
+        0.001361750400548623,
+        0.001271375052493667,
+        0.0012677379446612643
+      ],
+      "unit": "×10⁻²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 0.005793046862110657
+      }
+    },
+    {
+      "key": "l2_id_analytic_table_display",
+      "paper_value": 1.41,
+      "measured": [
+        0.00048509901501327893,
+        0.004115026880833178,
+        0.0012718995019440345,
+        0.0007439259645933133,
+        0.0012111054205905217
+      ],
+      "unit": "×10⁻²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 0.001462372578311605
+      }
+    },
+    {
+      "key": "symbolic_id_analytic_table_display",
+      "paper_value": 1.27,
+      "measured": [
+        1.4460285944462454,
+        1.3221867372383478,
+        1.6080896745954365,
+        1.5342098621003748,
+        1.3243151233987833
+      ],
+      "unit": "×10⁻²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 0.12667508699906807
+      }
+    },
+    {
+      "key": "orthoreg_ood_t3_analytic_table_display",
+      "paper_value": 0.02,
+      "measured": [
+        0.00027110726504895715,
+        0.00027458681569999914,
+        0.00027159871181228426,
+        0.00027054006407832717,
+        0.00027119655392083696
+      ],
+      "unit": "×10²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 1.5998557039338018e-06
+      }
+    },
+    {
+      "key": "l2_ood_t3_analytic_table_display",
+      "paper_value": 7.9,
+      "measured": [
+        0.0002690470280492878,
+        0.00027074287136129104,
+        0.00026942077439045566,
+        0.0002694561435013986,
+        0.0002689630919386558
+      ],
+      "unit": "×10²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 7.146691337043773e-07
+      }
+    },
+    {
+      "key": "symbolic_ood_t3_analytic_table_display",
+      "paper_value": 34.0,
+      "measured": [
+        0.0004101207501234203,
+        0.0003991180496956794,
+        0.0004234186264663679,
+        0.00041602093428762797,
+        0.00039989710277916183
+      ],
+      "unit": "×10²",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 1.044515773313787e-05
+      }
+    },
+    {
+      "key": "orthoreg_support_f1",
+      "paper_value": 0.93,
+      "measured": [
+        0.5714285714285714,
+        0.18181818181818182,
+        0.5714285714285714,
+        0.3333333333333333,
+        0.5
+      ],
+      "unit": "fraction",
+      "direction": "higher_is_better",
+      "tolerance": {
+        "abs": 0.17016896987443877
+      }
+    },
+    {
+      "key": "l2_support_f1",
+      "paper_value": 0.61,
+      "measured": [
+        0.4444444444444444,
+        0.25,
+        0.4,
+        0.5,
+        0.25
+      ],
+      "unit": "fraction",
+      "direction": "higher_is_better",
+      "tolerance": {
+        "abs": 0.11416632873699649
+      }
+    },
+    {
+      "key": "symbolic_support_f1",
+      "paper_value": 0.43,
+      "measured": [
+        0.375,
+        0.5,
+        0.4,
+        0.35294117647058826,
+        0.5
+      ],
+      "unit": "fraction",
+      "direction": "higher_is_better",
+      "tolerance": {
+        "abs": 0.06993880172092719
+      }
+    },
+    {
+      "key": "orthoreg_active_terms",
+      "paper_value": 3.6,
+      "measured": [
+        4,
+        8,
+        4,
+        3,
+        5
+      ],
+      "unit": "coefficient slots",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 1.9235384061671346
+      }
+    },
+    {
+      "key": "l2_active_terms",
+      "paper_value": 6.8,
+      "measured": [
+        6,
+        13,
+        7,
+        5,
+        13
+      ],
+      "unit": "coefficient slots",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 3.8987177379235853
+      }
+    },
+    {
+      "key": "symbolic_active_terms",
+      "paper_value": 11.4,
+      "measured": [
+        13,
+        9,
+        12,
+        14,
+        9
+      ],
+      "unit": "coefficient slots",
+      "direction": "lower_is_better",
+      "tolerance": {
+        "abs": 2.3021728866442674
+      }
+    }
+  ],
+  "tolerance_basis": "One observed sample SD per arm and quantity. These bands describe numerical agreement at the observed seed spread. Paper values are printed central values.",
+  "paper_derivative_target": "The compared quantities use the analytic vector field from Appendix G.1. Both target variants are included in the per-run data and summary.",
+  "figure": {
+    "anchor": "Table 1, ID and OOD-T3 derivative MSE",
+    "plot": "figures/orthoreg_id_vs_ood_tradeoff.png",
+    "data": "figures/orthoreg_id_vs_ood_tradeoff.csv"
+  },
+  "support_figure": {
+    "plot": "figures/orthoreg_support_heatmap.png",
+    "data": "figures/orthoreg_support_heatmap.csv",
+    "threshold": 0.001
+  },
+  "dispersion": "Sample standard deviation (n−1)",
+  "difference_definition": "OrthoReg minus L2 hybrid within seed",
+  "summary": {
+    "orthoreg": {
+      "support_f1": {
+        "mean": 0.4316017316017316,
+        "sample_sd": 0.17016896987443877
+      },
+      "active_terms": {
+        "mean": 4.8,
+        "sample_sd": 1.9235384061671346
+      },
+      "id_mse": {
+        "mean": 3.352831880084407e-05,
+        "sample_sd": 5.0623582272267416e-05
+      },
+      "id_normalized": {
+        "mean": 3.836702410173235e-05,
+        "sample_sd": 5.792942415918297e-05
+      },
+      "id_table_display": {
+        "mean": 0.0038367024101732348,
+        "sample_sd": 0.005792942415918297
+      },
+      "id_analytic_mse": {
+        "mean": 3.3591102724828966e-05,
+        "sample_sd": 5.062666852744078e-05
+      },
+      "id_analytic_normalized": {
+        "mean": 3.843721854410913e-05,
+        "sample_sd": 5.7930468621106576e-05
+      },
+      "id_analytic_table_display": {
+        "mean": 0.0038437218544109127,
+        "sample_sd": 0.005793046862110657
+      },
+      "ood_t3_mse": {
+        "mean": 0.03487478782158199,
+        "sample_sd": 0.0002052717928483865
+      },
+      "ood_t3_normalized": {
+        "mean": 0.02717641177434629,
+        "sample_sd": 0.0001599594181544523
+      },
+      "ood_t3_table_display": {
+        "mean": 0.0002717641177434629,
+        "sample_sd": 1.599594181544533e-06
+      },
+      "ood_t3_analytic_mse": {
+        "mean": 0.03488222490727505,
+        "sample_sd": 0.00020531758199736556
+      },
+      "ood_t3_analytic_normalized": {
+        "mean": 0.027180588211208095,
+        "sample_sd": 0.00015998557039338023
+      },
+      "ood_t3_analytic_table_display": {
+        "mean": 0.00027180588211208093,
+        "sample_sd": 1.5998557039338018e-06
+      }
+    },
+    "l2": {
+      "support_f1": {
+        "mean": 0.3688888888888889,
+        "sample_sd": 0.11416632873699649
+      },
+      "active_terms": {
+        "mean": 8.8,
+        "sample_sd": 3.8987177379235853
+      },
+      "id_mse": {
+        "mean": 1.362830599262758e-05,
+        "sample_sd": 1.2773228143232356e-05
+      },
+      "id_normalized": {
+        "mean": 1.5595101788116858e-05,
+        "sample_sd": 1.4616621696340923e-05
+      },
+      "id_table_display": {
+        "mean": 0.001559510178811686,
+        "sample_sd": 0.0014616621696340924
+      },
+      "id_analytic_mse": {
+        "mean": 1.3680462759194951e-05,
+        "sample_sd": 1.2779984962656976e-05
+      },
+      "id_analytic_normalized": {
+        "mean": 1.5654113565948654e-05,
+        "sample_sd": 1.462372578311605e-05
+      },
+      "id_analytic_table_display": {
+        "mean": 0.0015654113565948652,
+        "sample_sd": 0.001462372578311605
+      },
+      "ood_t3_mse": {
+        "mean": 0.03458221941120408,
+        "sample_sd": 9.167484650533263e-05
+      },
+      "ood_t3_normalized": {
+        "mean": 0.02694842588283999,
+        "sample_sd": 7.143823757935212e-05
+      },
+      "ood_t3_table_display": {
+        "mean": 0.0002694842588283999,
+        "sample_sd": 7.143823757935146e-07
+      },
+      "ood_t3_analytic_mse": {
+        "mean": 0.03458963376409493,
+        "sample_sd": 9.171710803391359e-05
+      },
+      "ood_t3_analytic_normalized": {
+        "mean": 0.026952598184821777,
+        "sample_sd": 7.146691337043786e-05
+      },
+      "ood_t3_analytic_table_display": {
+        "mean": 0.00026952598184821775,
+        "sample_sd": 7.146691337043773e-07
+      }
+    },
+    "symbolic": {
+      "support_f1": {
+        "mean": 0.42558823529411766,
+        "sample_sd": 0.06993880172092719
+      },
+      "active_terms": {
+        "mean": 11.4,
+        "sample_sd": 2.3021728866442674
+      },
+      "id_mse": {
+        "mean": 0.012642128139972725,
+        "sample_sd": 0.0011068974512403282
+      },
+      "id_normalized": {
+        "mean": 0.0144666017381837,
+        "sample_sd": 0.0012666415349591414
+      },
+      "id_table_display": {
+        "mean": 1.44666017381837,
+        "sample_sd": 0.12666415349591417
+      },
+      "id_analytic_mse": {
+        "mean": 0.012645343583931679,
+        "sample_sd": 0.0011070405251067848
+      },
+      "id_analytic_normalized": {
+        "mean": 0.014469659983558375,
+        "sample_sd": 0.0012667508699906805
+      },
+      "id_analytic_table_display": {
+        "mean": 1.4469659983558376,
+        "sample_sd": 0.12667508699906807
+      },
+      "ood_t3_mse": {
+        "mean": 0.052568537666881444,
+        "sample_sd": 0.0013402527356511074
+      },
+      "ood_t3_normalized": {
+        "mean": 0.040964384738889005,
+        "sample_sd": 0.001044400912550559
+      },
+      "ood_t3_table_display": {
+        "mean": 0.00040964384738889,
+        "sample_sd": 1.04440091255056e-05
+      },
+      "ood_t3_analytic_mse": {
+        "mean": 0.0525808120831708,
+        "sample_sd": 0.0013404799720052388
+      },
+      "ood_t3_analytic_normalized": {
+        "mean": 0.040971509267045146,
+        "sample_sd": 0.0010445157733137878
+      },
+      "ood_t3_analytic_table_display": {
+        "mean": 0.00040971509267045145,
+        "sample_sd": 1.044515773313787e-05
+      }
+    },
+    "orthoreg_minus_l2": {
+      "support_f1": {
+        "mean": 0.06271284271284269,
+        "sample_sd": 0.17376331496513384
+      },
+      "active_terms": {
+        "mean": -4,
+        "sample_sd": 2.5495097567963922
+      },
+      "id_mse": {
+        "mean": 1.9900012808216485e-05,
+        "sample_sd": 3.8233910698502285e-05
+      },
+      "id_normalized": {
+        "mean": 2.2771922313615492e-05,
+        "sample_sd": 4.3751712753349276e-05
+      },
+      "id_table_display": {
+        "mean": 0.0022771922313615488,
+        "sample_sd": 0.0043751712753349265
+      },
+      "id_analytic_mse": {
+        "mean": 1.9910639965634015e-05,
+        "sample_sd": 3.8229688338781396e-05
+      },
+      "id_analytic_normalized": {
+        "mean": 2.2783104978160478e-05,
+        "sample_sd": 4.374500288328239e-05
+      },
+      "id_analytic_table_display": {
+        "mean": 0.0022783104978160475,
+        "sample_sd": 0.004374500288328238
+      },
+      "ood_t3_mse": {
+        "mean": 0.00029256841037790526,
+        "sample_sd": 0.0001273254165417789
+      },
+      "ood_t3_normalized": {
+        "mean": 0.00022798589150629933,
+        "sample_sd": 9.92191828417908e-05
+      },
+      "ood_t3_table_display": {
+        "mean": 2.2798589150629957e-06,
+        "sample_sd": 9.921918284179248e-07
+      },
+      "ood_t3_analytic_mse": {
+        "mean": 0.00029259114318011954,
+        "sample_sd": 0.00012732698040726764
+      },
+      "ood_t3_analytic_normalized": {
+        "mean": 0.00022799002638631687,
+        "sample_sd": 9.921449194063436e-05
+      },
+      "ood_t3_analytic_table_display": {
+        "mean": 2.2799002638631606e-06,
+        "sample_sd": 9.921449194063494e-07
+      }
+    }
+  },
+  "paired_differences": [
+    {
+      "seed": 0,
+      "support_f1": 0.12698412698412698,
+      "active_terms": -2,
+      "id_mse": 5.468411391632934e-06,
+      "id_normalized": 6.257595941700355e-06,
+      "id_table_display": 0.0006257595941700355,
+      "id_analytic_mse": 5.481665199083243e-06,
+      "id_analytic_normalized": 6.272493194668922e-06,
+      "id_analytic_table_display": 0.0006272493194668923,
+      "ood_t3_mse": 0.0002643848385252834,
+      "ood_t3_normalized": 0.0002060236545499486,
+      "ood_t3_table_display": 2.060236545499514e-06,
+      "ood_t3_analytic_mse": 0.00026440064440949596,
+      "ood_t3_analytic_normalized": 0.0002060236999669382,
+      "ood_t3_analytic_table_display": 2.0602369996693647e-06
+    },
+    {
+      "seed": 1,
+      "support_f1": -0.06818181818181818,
+      "active_terms": -5,
+      "id_mse": 8.817878446703697e-05,
+      "id_normalized": 0.00010090447925567458,
+      "id_table_display": 0.010090447925567457,
+      "id_analytic_mse": 8.818189509485639e-05,
+      "id_analytic_normalized": 0.00010090370659037662,
+      "id_analytic_table_display": 0.01009037065903766,
+      "ood_t3_mse": 0.0004932845082330287,
+      "ood_t3_normalized": 0.00038439525385684445,
+      "ood_t3_table_display": 3.843952538568486e-06,
+      "ood_t3_analytic_mse": 0.0004933128375374102,
+      "ood_t3_analytic_normalized": 0.0003843944338708105,
+      "ood_t3_analytic_table_display": 3.843944338708099e-06
+    },
+    {
+      "seed": 2,
+      "support_f1": 0.17142857142857137,
+      "active_terms": -3,
+      "id_mse": 7.720203004860596e-07,
+      "id_normalized": 8.834359293010271e-07,
+      "id_table_display": 8.834359293010264e-05,
+      "id_analytic_mse": 7.852261113822203e-07,
+      "id_analytic_normalized": 8.985089860458856e-07,
+      "id_analytic_table_display": 8.985089860458857e-05,
+      "ood_t3_mse": 0.00027947669767036665,
+      "ood_t3_normalized": 0.00021778408678248956,
+      "ood_t3_table_display": 2.177840867824876e-06,
+      "ood_t3_analytic_mse": 0.0002795057354976205,
+      "ood_t3_analytic_normalized": 0.00021779374218286116,
+      "ood_t3_analytic_table_display": 2.1779374218286007e-06
+    },
+    {
+      "seed": 3,
+      "support_f1": -0.16666666666666669,
+      "active_terms": -2,
+      "id_mse": 4.598964912596905e-06,
+      "id_normalized": 5.262673583216318e-06,
+      "id_table_display": 0.0005262673583216318,
+      "id_analytic_mse": 4.6094897510390095e-06,
+      "id_analytic_normalized": 5.274490879003535e-06,
+      "id_analytic_table_display": 0.0005274490879003536,
+      "ood_t3_mse": 0.00013907910203094648,
+      "ood_t3_normalized": 0.00010837832089774166,
+      "ood_t3_table_display": 1.0837832089774123e-06,
+      "ood_t3_analytic_mse": 0.0001391050151017953,
+      "ood_t3_analytic_normalized": 0.00010839205769285973,
+      "ood_t3_analytic_table_display": 1.0839205769285734e-06
+    },
+    {
+      "seed": 4,
+      "support_f1": 0.25,
+      "active_terms": -8,
+      "id_mse": 4.81882969329555e-07,
+      "id_normalized": 5.514268581851768e-07,
+      "id_table_display": 5.514268581851764e-05,
+      "id_analytic_mse": 4.949236718092156e-07,
+      "id_analytic_normalized": 5.663252407074259e-07,
+      "id_analytic_table_display": 5.663252407074257e-05,
+      "ood_t3_mse": 0.00028661690542990115,
+      "ood_t3_normalized": 0.0002233481414444724,
+      "ood_t3_table_display": 2.2334814144446893e-06,
+      "ood_t3_analytic_mse": 0.00028663148335427574,
+      "ood_t3_analytic_normalized": 0.0002233461982181148,
+      "ood_t3_analytic_table_display": 2.2334619821811653e-06
+    }
+  ],
+  "trajectory_parity": {
+    "state_atol": 2e-06,
+    "smoothed_derivative_atol": 0.00011,
+    "comparisons": [
+      {
+        "seed": 0,
+        "reference_arm": "orthoreg",
+        "arm": "l2",
+        "method": "exact_sha256"
+      },
+      {
+        "seed": 0,
+        "reference_arm": "orthoreg",
+        "arm": "symbolic",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 1,
+        "reference_arm": "orthoreg",
+        "arm": "l2",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 1,
+        "reference_arm": "orthoreg",
+        "arm": "symbolic",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 2,
+        "reference_arm": "orthoreg",
+        "arm": "l2",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 2,
+        "reference_arm": "orthoreg",
+        "arm": "symbolic",
+        "method": "exact_sha256"
+      },
+      {
+        "seed": 3,
+        "reference_arm": "orthoreg",
+        "arm": "l2",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 3,
+        "reference_arm": "orthoreg",
+        "arm": "symbolic",
+        "method": "exact_sha256"
+      },
+      {
+        "seed": 4,
+        "reference_arm": "orthoreg",
+        "arm": "l2",
+        "method": "bounded_cache_comparison",
+        "cache_count": 6,
+        "state_max_abs": 1.9073486328125e-06,
+        "smoothed_derivative_max_abs": 0.0001062154769897461
+      },
+      {
+        "seed": 4,
+        "reference_arm": "orthoreg",
+        "arm": "symbolic",
+        "method": "exact_sha256"
+      }
+    ]
+  },
+  "run_id": "pendulum-suite-v2",
+  "runs": [
+    {
+      "arm": "orthoreg",
+      "seed": 0,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3886.7109375,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 126.47224333000001,
+      "finished_at_unix": 1796119575.5584605,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.5174506231886642,
+      "metrics": {
+        "support_f1": 0.5714285714285714,
+        "active_terms": 4,
+        "id_mse": 9.658091124104334e-06,
+        "id_normalized": 1.1051917548712526e-05,
+        "id_table_display": 0.0011051917548712525,
+        "id_analytic_mse": 9.7210486566339e-06,
+        "id_analytic_normalized": 1.1123483344801712e-05,
+        "id_analytic_table_display": 0.0011123483344801712,
+        "ood_t3_mse": 0.03478517435872196,
+        "ood_t3_normalized": 0.027106579883762128,
+        "ood_t3_table_display": 0.0002710657988376213,
+        "ood_t3_analytic_mse": 0.03479256784270141,
+        "ood_t3_analytic_normalized": 0.027110726504895714,
+        "ood_t3_analytic_table_display": 0.00027110726504895715
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -3.504691292732787e-08,
+          -0.025459690019488335
+        ],
+        [
+          0.1020319014787674,
+          6.862913437544194e-08
+        ],
+        [
+          4.655329988167978e-08,
+          -1.2101926927243767e-07
+        ],
+        [
+          -1.1611099637320876e-07,
+          -2.6997110325055473e-08
+        ],
+        [
+          -5.922340307051854e-08,
+          -3.723187091964064e-08
+        ],
+        [
+          2.8888763381473836e-08,
+          -0.26034820079803467
+        ],
+        [
+          1.2099411605959176e-07,
+          -2.459294456969019e-08
+        ],
+        [
+          0.027857329696416855,
+          -4.970450007135696e-08
+        ],
+        [
+          -3.514774959967326e-08,
+          -4.729892566501803e-08
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "4c0c6f0818025db2a7273d7eb7c0dc0a5aad48e7998c79d3c68147aede625718"
+    },
+    {
+      "arm": "orthoreg",
+      "seed": 1,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3882.35546875,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 162.72578291000002,
+      "finished_at_unix": 1796119857.2297769,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.2424604241784058,
+      "metrics": {
+        "support_f1": 0.18181818181818182,
+        "active_terms": 8,
+        "id_mse": 0.00012407568268313422,
+        "id_normalized": 0.0001419819089714378,
+        "id_table_display": 0.01419819089714378,
+        "id_analytic_mse": 0.00012414399014364333,
+        "id_analytic_normalized": 0.0001420539753987084,
+        "id_analytic_table_display": 0.014205397539870839,
+        "ood_t3_mse": 0.035231595715112335,
+        "ood_t3_normalized": 0.027454456712961168,
+        "ood_t3_table_display": 0.0002745445671296117,
+        "ood_t3_analytic_mse": 0.03523911619350592,
+        "ood_t3_analytic_normalized": 0.027458681569999914,
+        "ood_t3_analytic_table_display": 0.00027458681569999914
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          0.05121602490544319,
+          -0.4689110815525055
+        ],
+        [
+          0.6715757250785828,
+          -1.2988710551553595e-08
+        ],
+        [
+          5.7732584934910847e-08,
+          0.27391842007637024
+        ],
+        [
+          5.31549133597764e-08,
+          -1.3017491085065558e-07
+        ],
+        [
+          7.312146266258424e-08,
+          -0.1764378398656845
+        ],
+        [
+          0.0769316703081131,
+          -5.808401510876138e-07
+        ],
+        [
+          -0.11397020518779755,
+          -2.2493791718147804e-08
+        ],
+        [
+          0.08140218257904053,
+          -4.8454680268150696e-08
+        ],
+        [
+          -1.630794770335342e-07,
+          -2.384810127153969e-09
+        ]
+      ],
+      "active_mask": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "52493fa9411d767a8ee420d21285a03fba20212c4f24c7504f3418891370037d"
+    },
+    {
+      "arm": "orthoreg",
+      "seed": 2,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3907.60546875,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 158.41591334600002,
+      "finished_at_unix": 1796120019.8686414,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.5045252837461248,
+      "metrics": {
+        "support_f1": 0.5714285714285714,
+        "active_terms": 4,
+        "id_mse": 1.1836960573837486e-05,
+        "id_normalized": 1.3545234830463223e-05,
+        "id_table_display": 0.0013545234830463222,
+        "id_analytic_mse": 1.1900626352013215e-05,
+        "id_analytic_normalized": 1.361750400548623e-05,
+        "id_analytic_table_display": 0.001361750400548623,
+        "ood_t3_mse": 0.03484820758046808,
+        "ood_t3_normalized": 0.02715569894360079,
+        "ood_t3_table_display": 0.0002715569894360079,
+        "ood_t3_analytic_mse": 0.03485563769389546,
+        "ood_t3_analytic_normalized": 0.027159871181228427,
+        "ood_t3_analytic_table_display": 0.00027159871181228426
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -2.516822306120048e-08,
+          -0.12644821405410767
+        ],
+        [
+          0.02635236643254757,
+          -5.811489245388657e-08
+        ],
+        [
+          2.3801552728741626e-08,
+          -3.5414810639622374e-08
+        ],
+        [
+          5.455358831341073e-08,
+          -8.02613016048781e-08
+        ],
+        [
+          -8.709469767609335e-08,
+          -8.587067945597937e-09
+        ],
+        [
+          8.103394577574363e-08,
+          -0.0780617818236351
+        ],
+        [
+          2.2594790038965584e-07,
+          -3.831079098404189e-08
+        ],
+        [
+          0.19655975699424744,
+          2.0923391730320873e-07
+        ],
+        [
+          5.4724402787087456e-08,
+          -7.514515942830258e-08
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "e0b3f44b81570850d0e76d04f89ec2b34a9358546dd30f4057bf47fdde0a365c"
+    },
+    {
+      "arm": "orthoreg",
+      "seed": 3,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3899.15234375,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 124.93681630399999,
+      "finished_at_unix": 1796120177.0964792,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.4802474166572564,
+      "metrics": {
+        "support_f1": 0.3333333333333333,
+        "active_terms": 3,
+        "id_mse": 1.1048099403331822e-05,
+        "id_normalized": 1.2642527607848268e-05,
+        "id_table_display": 0.0012642527607848268,
+        "id_analytic_mse": 1.111081696535028e-05,
+        "id_analytic_normalized": 1.2713750524936668e-05,
+        "id_analytic_table_display": 0.001271375052493667,
+        "ood_t3_mse": 0.034712353023212114,
+        "ood_t3_normalized": 0.027049833370782674,
+        "ood_t3_table_display": 0.00027049833370782676,
+        "ood_t3_analytic_mse": 0.034719776070605134,
+        "ood_t3_analytic_normalized": 0.027054006407832717,
+        "ood_t3_analytic_table_display": 0.00027054006407832717
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          3.8380136402338394e-08,
+          -0.2941504716873169
+        ],
+        [
+          0.11406153440475464,
+          1.848164821183218e-08
+        ],
+        [
+          8.488300728970444e-09,
+          5.135861957938914e-09
+        ],
+        [
+          -1.1391967547069726e-07,
+          2.2849289393889194e-07
+        ],
+        [
+          1.2181436659375322e-07,
+          -1.7038152222426106e-08
+        ],
+        [
+          7.367276566583314e-09,
+          -5.2447909126840386e-08
+        ],
+        [
+          3.240598545062312e-08,
+          9.160557823406634e-08
+        ],
+        [
+          0.016747642308473587,
+          9.7202430993093e-08
+        ],
+        [
+          5.12541831199087e-08,
+          -1.033534644534484e-07
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "61104480bc33c45cfb05e35b3004efba9ad7aa0bd3fa2437f432b42c440fa483"
+    },
+    {
+      "arm": "orthoreg",
+      "seed": 4,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3878.6875,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 123.17389062300003,
+      "finished_at_unix": 1796120380.5958421,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.380418709575241,
+      "metrics": {
+        "support_f1": 0.5,
+        "active_terms": 5,
+        "id_mse": 1.1022760219812471e-05,
+        "id_normalized": 1.2613531550199916e-05,
+        "id_table_display": 0.0012613531550199916,
+        "id_analytic_mse": 1.1079031506504123e-05,
+        "id_analytic_normalized": 1.2677379446612642e-05,
+        "id_analytic_table_display": 0.0012677379446612643,
+        "ood_t3_mse": 0.03479660843039544,
+        "ood_t3_normalized": 0.027115489960624694,
+        "ood_t3_table_display": 0.00027115489960624693,
+        "ood_t3_analytic_mse": 0.03480402673566732,
+        "ood_t3_analytic_normalized": 0.027119655392083695,
+        "ood_t3_analytic_table_display": 0.00027119655392083696
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          3.739587484119511e-08,
+          -1.51393521719001e-07
+        ],
+        [
+          0.2890508472919464,
+          -3.727248287788143e-09
+        ],
+        [
+          -0.024566076695919037,
+          -0.021672368049621582
+        ],
+        [
+          1.7738761926011648e-07,
+          -2.5936930114767165e-07
+        ],
+        [
+          2.2009745137552272e-08,
+          -4.632490302469705e-08
+        ],
+        [
+          -1.0398751726370392e-07,
+          -0.35041743516921997
+        ],
+        [
+          0.04489263892173767,
+          2.43727864557286e-08
+        ],
+        [
+          1.864594167955147e-07,
+          1.3902844209212617e-08
+        ],
+        [
+          -1.1972855595843157e-08,
+          -3.4721086450417715e-08
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "e22cceb9731b9d124ec074b073a0f6b186aacd1632b400f7e3874d1d758d285b"
+    },
+    {
+      "arm": "l2",
+      "seed": 0,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3880.91015625,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 128.42558886500004,
+      "finished_at_unix": 1796119709.0222378,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.08383606384877866,
+      "metrics": {
+        "support_f1": 0.4444444444444444,
+        "active_terms": 6,
+        "id_mse": 4.1896797324714e-06,
+        "id_normalized": 4.79432160701217e-06,
+        "id_table_display": 0.00047943216070121705,
+        "id_analytic_mse": 4.239383457550657e-06,
+        "id_analytic_normalized": 4.850990150132789e-06,
+        "id_analytic_table_display": 0.00048509901501327893,
+        "ood_t3_mse": 0.034520789520196674,
+        "ood_t3_normalized": 0.02690055622921218,
+        "ood_t3_table_display": 0.0002690055622921218,
+        "ood_t3_analytic_mse": 0.034528167198291916,
+        "ood_t3_analytic_normalized": 0.026904702804928776,
+        "ood_t3_analytic_table_display": 0.0002690470280492878
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -7.925616228021681e-05,
+          -0.10347863286733627
+        ],
+        [
+          0.30234983563423157,
+          -0.00010747773922048509
+        ],
+        [
+          -1.8265267499373294e-05,
+          -0.0045038070529699326
+        ],
+        [
+          0.00011340198398102075,
+          3.935837958124466e-05
+        ],
+        [
+          1.7996004316955805e-05,
+          -1.1207668649149127e-05
+        ],
+        [
+          -3.195842873537913e-05,
+          -0.6942286491394043
+        ],
+        [
+          -2.0292611225158907e-05,
+          0.15056288242340088
+        ],
+        [
+          0.4124896824359894,
+          -8.0747420724947e-05
+        ],
+        [
+          2.1226569515420124e-05,
+          -2.9608756904053735e-06
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "60b83ef64cbf4b8a89da0f4af754a22901e7b647a6719de2e3d020a869b30f4f"
+    },
+    {
+      "arm": "l2",
+      "seed": 1,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3878.8515625,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 125.43219688300002,
+      "finished_at_unix": 1796119839.459913,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.07899951442811369,
+      "metrics": {
+        "support_f1": 0.25,
+        "active_terms": 13,
+        "id_mse": 3.589689821609725e-05,
+        "id_normalized": 4.107742971576324e-05,
+        "id_table_display": 0.004107742971576324,
+        "id_analytic_mse": 3.596209504878693e-05,
+        "id_analytic_normalized": 4.115026880833178e-05,
+        "id_analytic_table_display": 0.004115026880833178,
+        "ood_t3_mse": 0.034738311206879306,
+        "ood_t3_normalized": 0.027070061459104323,
+        "ood_t3_table_display": 0.0002707006145910432,
+        "ood_t3_analytic_mse": 0.03474580335596851,
+        "ood_t3_analytic_normalized": 0.027074287136129103,
+        "ood_t3_analytic_table_display": 0.00027074287136129104
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          0.009591430425643921,
+          -0.6306004524230957
+        ],
+        [
+          0.7732475399971008,
+          -4.150532006974572e-08
+        ],
+        [
+          6.675266206457309e-08,
+          0.18065865337848663
+        ],
+        [
+          1.5047214674268616e-07,
+          -0.02408675290644169
+        ],
+        [
+          8.522286520928901e-08,
+          -0.13182960450649261
+        ],
+        [
+          0.036328352987766266,
+          -0.08219383656978607
+        ],
+        [
+          -0.13839063048362732,
+          0.13943763077259064
+        ],
+        [
+          0.14259617030620575,
+          3.876966658822312e-08
+        ],
+        [
+          0.07813401520252228,
+          -0.010577593930065632
+        ]
+      ],
+      "active_mask": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "c21c76602027aa4c63b3942092120304ca06ca354ffedc9930f7e4c35f1eb627"
+    },
+    {
+      "arm": "l2",
+      "seed": 2,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3883.5234375,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 126.60495217200003,
+      "finished_at_unix": 1796120046.8702667,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.08428074572665523,
+      "metrics": {
+        "support_f1": 0.4,
+        "active_terms": 7,
+        "id_mse": 1.1064940273351426e-05,
+        "id_normalized": 1.2661798901162196e-05,
+        "id_table_display": 0.0012661798901162195,
+        "id_analytic_mse": 1.1115400240630995e-05,
+        "id_analytic_normalized": 1.2718995019440344e-05,
+        "id_analytic_table_display": 0.0012718995019440345,
+        "ood_t3_mse": 0.034568730882797716,
+        "ood_t3_normalized": 0.0269379148568183,
+        "ood_t3_table_display": 0.000269379148568183,
+        "ood_t3_analytic_mse": 0.034576131958397836,
+        "ood_t3_analytic_normalized": 0.026942077439045566,
+        "ood_t3_analytic_table_display": 0.00026942077439045566
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -1.1492736120999325e-05,
+          -0.16512785851955414
+        ],
+        [
+          0.2530783712863922,
+          9.290626621805131e-06
+        ],
+        [
+          2.1303765606717207e-05,
+          -6.380957074725302e-06
+        ],
+        [
+          4.81106781080598e-06,
+          -9.173748367174994e-06
+        ],
+        [
+          0.05046540126204491,
+          0.11340294033288956
+        ],
+        [
+          -4.425949100550497e-07,
+          -0.5601919889450073
+        ],
+        [
+          -3.7425720620376524e-06,
+          0.002287333831191063
+        ],
+        [
+          0.5688123106956482,
+          -1.587858969287481e-05
+        ],
+        [
+          -1.9606244677561335e-05,
+          7.054781235638075e-06
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "8505bbeb22872508597d4f3cc0afe32bce73caf5d6970153bb27b90fd5548f03"
+    },
+    {
+      "arm": "l2",
+      "seed": 3,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3884.8359375,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 157.56791272700002,
+      "finished_at_unix": 1796120292.0106788,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.08169435608066145,
+      "metrics": {
+        "support_f1": 0.5,
+        "active_terms": 5,
+        "id_mse": 6.4491344907349165e-06,
+        "id_normalized": 7.3798540246319505e-06,
+        "id_table_display": 0.0007379854024631951,
+        "id_analytic_mse": 6.50132721431127e-06,
+        "id_analytic_normalized": 7.439259645933133e-06,
+        "id_analytic_table_display": 0.0007439259645933133,
+        "ood_t3_mse": 0.03457327392118117,
+        "ood_t3_normalized": 0.026941455049884933,
+        "ood_t3_table_display": 0.00026941455049884935,
+        "ood_t3_analytic_mse": 0.03458067105550334,
+        "ood_t3_analytic_normalized": 0.026945614350139858,
+        "ood_t3_analytic_table_display": 0.0002694561435013986
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -1.1470609024399891e-05,
+          -0.5399144291877747
+        ],
+        [
+          0.3691842257976532,
+          3.736605776794022e-06
+        ],
+        [
+          1.9641292965388857e-05,
+          -2.1765990823041648e-05
+        ],
+        [
+          3.627734986366704e-05,
+          -8.487201739626471e-06
+        ],
+        [
+          -6.7239820964459796e-06,
+          2.5688215828267857e-05
+        ],
+        [
+          -8.678460289957002e-06,
+          -0.11542446911334991
+        ],
+        [
+          1.3653447240358219e-05,
+          0.060782670974731445
+        ],
+        [
+          0.4124881625175476,
+          -1.7004358596750535e-05
+        ],
+        [
+          -2.5861752874334343e-05,
+          -5.6164635680033825e-06
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "2b653d9ce5c6ffc783e41e83f166bde955a5e15ff583d48b419020631131a608"
+    },
+    {
+      "arm": "l2",
+      "seed": 4,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3900.640625,
+        "peak_cuda_mib": 1187.1376953125
+      },
+      "seconds": 158.40863417900005,
+      "finished_at_unix": 1796120454.0899994,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": 0.053820974883797786,
+      "metrics": {
+        "support_f1": 0.25,
+        "active_terms": 13,
+        "id_mse": 1.0540877250482916e-05,
+        "id_normalized": 1.2062104692014739e-05,
+        "id_table_display": 0.001206210469201474,
+        "id_analytic_mse": 1.0584107834694908e-05,
+        "id_analytic_normalized": 1.2111054205905216e-05,
+        "id_analytic_table_display": 0.0012111054205905217,
+        "ood_t3_mse": 0.03450999152496554,
+        "ood_t3_normalized": 0.02689214181918022,
+        "ood_t3_table_display": 0.00026892141819180224,
+        "ood_t3_analytic_mse": 0.034517395252313045,
+        "ood_t3_analytic_normalized": 0.02689630919386558,
+        "ood_t3_analytic_table_display": 0.0002689630919386558
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -0.01448239479213953,
+          -5.039765227365933e-08
+        ],
+        [
+          0.6377189755439758,
+          3.361045131100582e-08
+        ],
+        [
+          -0.11537272483110428,
+          -0.2609143853187561
+        ],
+        [
+          3.082012867139383e-08,
+          2.5174333728728016e-08
+        ],
+        [
+          -0.1787521094083786,
+          0.008091510273516178
+        ],
+        [
+          0.07593255490064621,
+          -0.802841305732727
+        ],
+        [
+          0.2844425439834595,
+          0.0017675841227173805
+        ],
+        [
+          0.17789490520954132,
+          -9.50578904479471e-09
+        ],
+        [
+          -0.028903208673000336,
+          0.22079937160015106
+        ]
+      ],
+      "active_mask": [
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "30b748c2818ef0662e2a98ed5f243f5b2ae813966152ff859b8dce0ebc0188ab"
+    },
+    {
+      "arm": "symbolic",
+      "seed": 0,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3840.3671875,
+        "peak_cuda_mib": 310.9033203125
+      },
+      "seconds": 105.572960344,
+      "finished_at_unix": 1796119690.813618,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": null,
+      "metrics": {
+        "support_f1": 0.375,
+        "active_terms": 13,
+        "id_mse": 0.012633927175437272,
+        "id_normalized": 0.014457217235352286,
+        "id_table_display": 1.4457217235352287,
+        "id_analytic_mse": 0.012637151411814226,
+        "id_analytic_normalized": 0.014460285944462454,
+        "id_analytic_table_display": 1.4460285944462454,
+        "ood_t3_mse": 0.05262047615951432,
+        "ood_t3_normalized": 0.041004858156825176,
+        "ood_t3_table_display": 0.00041004858156825177,
+        "ood_t3_analytic_mse": 0.05263287215784213,
+        "ood_t3_analytic_normalized": 0.041012075012342025,
+        "ood_t3_analytic_table_display": 0.0004101207501234203
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -0.001735533820465207,
+          0.28850889205932617
+        ],
+        [
+          0.6378645896911621,
+          -0.09053435921669006
+        ],
+        [
+          -6.9400384745677e-06,
+          0.16753730177879333
+        ],
+        [
+          0.0037847848143428564,
+          0.02435275726020336
+        ],
+        [
+          0.004982881713658571,
+          -0.3565342426300049
+        ],
+        [
+          -0.0007726987241767347,
+          -1.3797154426574707
+        ],
+        [
+          0.0002592556702438742,
+          1.2032254934310913
+        ],
+        [
+          0.42260295152664185,
+          4.6386001486098394e-05
+        ],
+        [
+          -0.00015159194299485534,
+          -0.8463051915168762
+        ]
+      ],
+      "active_mask": [
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "53a090e1f31a9cd0ef050e4500f8c4e35a8540f80bec7f841945c244f13342c7"
+    },
+    {
+      "arm": "symbolic",
+      "seed": 1,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3846.82421875,
+        "peak_cuda_mib": 310.9033203125
+      },
+      "seconds": 71.01378113100003,
+      "finished_at_unix": 1796119914.7818654,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": null,
+      "metrics": {
+        "support_f1": 0.5,
+        "active_terms": 9,
+        "id_mse": 0.011551804516895947,
+        "id_normalized": 0.013218925916006895,
+        "id_table_display": 1.3218925916006894,
+        "id_analytic_mse": 0.01155487108438613,
+        "id_analytic_normalized": 0.013221867372383478,
+        "id_analytic_table_display": 1.3221867372383478,
+        "ood_t3_mse": 0.05120883817841791,
+        "ood_t3_normalized": 0.03990482981408098,
+        "ood_t3_table_display": 0.0003990482981408098,
+        "ood_t3_analytic_mse": 0.05122083990916279,
+        "ood_t3_analytic_normalized": 0.039911804969567935,
+        "ood_t3_analytic_table_display": 0.0003991180496956794
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -1.6925039744819514e-05,
+          0.2749108374118805
+        ],
+        [
+          0.9983369708061218,
+          -0.08996464312076569
+        ],
+        [
+          2.644750929903239e-05,
+          0.31000933051109314
+        ],
+        [
+          0.0005946519668214023,
+          0.022854281589388847
+        ],
+        [
+          0.00011699082824634388,
+          -0.5044401288032532
+        ],
+        [
+          2.177333271902171e-06,
+          -1.3618756532669067
+        ],
+        [
+          -1.7307824236922897e-05,
+          1.5411741733551025
+        ],
+        [
+          0.0002694348222576082,
+          -0.00022478737810160965
+        ],
+        [
+          -0.00010261117859045044,
+          -1.1826436519622803
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "f247684cc2fe6313e33cc2e6f19f744d93f6523833f299782b76ac30e5894bff"
+    },
+    {
+      "arm": "symbolic",
+      "seed": 2,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3849.703125,
+        "peak_cuda_mib": 310.9033203125
+      },
+      "seconds": 108.15541883599997,
+      "finished_at_unix": 1796120131.4002411,
+      "trajectory_sha256": {
+        "id": "faf08adfb490b1de6aae5cfe9f6418a731aab779d8aedc153baa96fbfeea360c",
+        "ood_t3": "73cfb5db31b414efd0e91eecbd878f6d93fc98b06fe7b53e8fd74360db0ba467"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": null,
+      "metrics": {
+        "support_f1": 0.4,
+        "active_terms": 12,
+        "id_mse": 0.014050036157248775,
+        "id_normalized": 0.01607769477133063,
+        "id_table_display": 1.607769477133063,
+        "id_analytic_mse": 0.01405343765654908,
+        "id_analytic_normalized": 0.016080896745954365,
+        "id_analytic_table_display": 1.6080896745954365,
+        "ood_t3_mse": 0.054326958330211034,
+        "ood_t3_normalized": 0.0423346458072533,
+        "ood_t3_table_display": 0.00042334645807253304,
+        "ood_t3_analytic_mse": 0.05433945595131888,
+        "ood_t3_analytic_normalized": 0.04234186264663679,
+        "ood_t3_analytic_table_display": 0.0004234186264663679
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          7.344575715251267e-05,
+          0.24874937534332275
+        ],
+        [
+          0.8074564337730408,
+          -0.09221753478050232
+        ],
+        [
+          -5.712713027605787e-05,
+          -0.07570814341306686
+        ],
+        [
+          0.0006150331464596093,
+          0.0257478728890419
+        ],
+        [
+          0.0016414631390944123,
+          -0.10075928270816803
+        ],
+        [
+          -0.0002563845191616565,
+          -1.3346415758132935
+        ],
+        [
+          0.0013116142945364118,
+          0.614030659198761
+        ],
+        [
+          0.22455090284347534,
+          -1.3742812370765023e-05
+        ],
+        [
+          0.0001436935708625242,
+          -0.2620445191860199
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          false,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "d4f45f670a74f5ffdc41e7babed58df4d7301e2855fa6f5049bfbcd3937ccc76"
+    },
+    {
+      "arm": "symbolic",
+      "seed": 3,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3842.29296875,
+        "peak_cuda_mib": 310.9033203125
+      },
+      "seconds": 72.12162123899998,
+      "finished_at_unix": 1796120253.4195213,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": null,
+      "metrics": {
+        "support_f1": 0.35294117647058826,
+        "active_terms": 14,
+        "id_mse": 0.01340448358123621,
+        "id_normalized": 0.015338978004997028,
+        "id_table_display": 1.5338978004997028,
+        "id_analytic_mse": 0.013407786263225792,
+        "id_analytic_normalized": 0.015342098621003747,
+        "id_analytic_table_display": 1.5342098621003748,
+        "ood_t3_mse": 0.05337762529686617,
+        "ood_t3_normalized": 0.04159487168855419,
+        "ood_t3_table_display": 0.00041594871688554195,
+        "ood_t3_analytic_mse": 0.0533900726620974,
+        "ood_t3_analytic_normalized": 0.041602093428762796,
+        "ood_t3_analytic_table_display": 0.00041602093428762797
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          -0.000237930056755431,
+          0.2992638647556305
+        ],
+        [
+          0.6728044748306274,
+          -0.09161478281021118
+        ],
+        [
+          -0.0018246375257149339,
+          0.032386135309934616
+        ],
+        [
+          0.003028961131349206,
+          0.02486473135650158
+        ],
+        [
+          0.0037926945369690657,
+          -0.21543297171592712
+        ],
+        [
+          -0.0005176144768483937,
+          -1.3942322731018066
+        ],
+        [
+          -0.0006156832678243518,
+          0.8812006115913391
+        ],
+        [
+          0.3818984627723694,
+          -0.0002006432187044993
+        ],
+        [
+          -0.0011222872417420149,
+          -0.5266329646110535
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "90c99d63bfa1c14a7df00281eec120418c7e46a7298fab187ced9f3f3f5d7b40"
+    },
+    {
+      "arm": "symbolic",
+      "seed": 4,
+      "upstream_revision": "b535dabf44e8993ae75d45bcdeb8dc761eae87c2",
+      "resources": {
+        "peak_rss_mib": 3842.265625,
+        "peak_cuda_mib": 310.9033203125
+      },
+      "seconds": 65.98923156300009,
+      "finished_at_unix": 1796120450.9120448,
+      "trajectory_sha256": {
+        "id": "0fefce1852a67d96d9f13aab7ebcd592910b0c7b743fb96eac4bdb57e994bd57",
+        "ood_t3": "c86ff45171a48201a1888265dec4a126acb198a2702fbb29736cf08b77b83cc9"
+      },
+      "train_matches_id": true,
+      "training_orthogonality_penalty": null,
+      "metrics": {
+        "support_f1": 0.5,
+        "active_terms": 9,
+        "id_mse": 0.01157038926904542,
+        "id_normalized": 0.013240192763231665,
+        "id_table_display": 1.3240192763231664,
+        "id_analytic_mse": 0.011573471503683172,
+        "id_analytic_normalized": 0.013243151233987832,
+        "id_analytic_table_display": 1.3243151233987833,
+        "ood_t3_mse": 0.05130879036939779,
+        "ood_t3_normalized": 0.03998271822773137,
+        "ood_t3_table_display": 0.0003998271822773137,
+        "ood_t3_analytic_mse": 0.05132081973543279,
+        "ood_t3_analytic_normalized": 0.03998971027791618,
+        "ood_t3_analytic_table_display": 0.00039989710277916183
+      },
+      "feature_names": [
+        "x0",
+        "x1",
+        "x0^2",
+        "x0 x1",
+        "x1^2",
+        "sin(1 x0)",
+        "cos(1 x0)",
+        "sin(1 x1)",
+        "cos(1 x1)"
+      ],
+      "coefficients": [
+        [
+          0.00018333038315176964,
+          0.2667730748653412
+        ],
+        [
+          0.9983872175216675,
+          -0.08986574411392212
+        ],
+        [
+          3.165781527059153e-05,
+          0.3091561198234558
+        ],
+        [
+          -2.7113295800518245e-05,
+          0.022850463166832924
+        ],
+        [
+          7.584263221360743e-05,
+          -0.5035731196403503
+        ],
+        [
+          2.7741077701648464e-06,
+          -1.3522353172302246
+        ],
+        [
+          5.880796379642561e-06,
+          1.5366182327270508
+        ],
+        [
+          0.00018311479652766138,
+          -0.00011113350774394348
+        ],
+        [
+          4.1062692616833374e-05,
+          -1.177937626838684
+        ]
+      ],
+      "active_mask": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ]
+      ],
+      "truth_mask": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "raw_log_sha256": "1223b6e453eeaf1a3fd0e827c10cf10b45e335362e36e3e162caa93c5abf515e"
+    }
+  ]
+}

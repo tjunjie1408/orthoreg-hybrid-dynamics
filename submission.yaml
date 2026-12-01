@@ -8,19 +8,29 @@ env:
   kind: pip
   base_image: python@sha256:019e31cc1f52e4139d338bca44f27b71339a9da261738fd80fab9cf4595152fc
 compute:
-  hardware: NVIDIA L4 (planned)
-  gpu_hours: null  # TODO: fill after real run
-  job_ids: []  # TODO: fill after real run
+  hardware: NVIDIA L4, 2 physical CPU cores, 32 GiB RAM per fit
+  gpu_hours: 0.5227684116666667  # Modal execution time summed over 15 L4 inputs
+  job_ids:
+    - fc-01M8RGYVA37B2EP8KDJCH7M0Z4  # Training orchestrator
+    - fc-01M8RGYZNFPD4GGJB4YCF6Q6VZ  # Gate fit
+    - fc-01M8RH3J6HH5WBQ4138E2ZNT0S  # Remaining 14 fits
+    - fc-01M8RHYC1NB2ZM61FBQGR6PR2G  # Initial aggregation rejected differing hashes
+    - fc-01M8RJ7TK0P1RD38ZVWXF5N9G2  # Recovery orchestrator
+    - fc-01M8RJ7YY30QPTHF6H4CPYAWY7  # Verified aggregation
 claims:
   - id: "2606.19145/pendulum_table1"  # TODO: confirm the organizer's canonical claim ID
     anchor: Table 1, damped pendulum with medium library mismatch
     scale: full
+    scale_notes: Three released arms, 2,000 epochs and 1,000 trajectories per split, five seeds. Claim scope covers four Table 1 quantities.
     entrypoint: claims/pendulum_table1/run.sh
-    runtime_s: null  # TODO: fill after real run
-    verdict: inconclusive  # TODO: fill after real run
-    confidence: null  # TODO: fill after real run
-    justification: Initialized. The paired fit suite is pending.
-    # TODO: fill after real run and write claims/pendulum_table1/results.json
+    runtime_s: 1363.9649097919464  # First orchestrator start to completion, including aggregation recovery
+    verdict: inconclusive
+    confidence: 0.95  # Judgment about the verdict, independent of sampling uncertainty
+    justification: >-
+      In 15 fits using the release, OrthoReg used four fewer terms on average and had higher ID and OOD-T3
+      error in every L2 pair. The mean paired F1 gain was 0.063 (sample SD 0.174). All ID trajectories matched
+      training. The released time grid, network width, and library size differ from the paper, limiting the
+      conclusion about Table 1.
 provenance:
   harness: codex
   models: [gpt-6.2-sol]

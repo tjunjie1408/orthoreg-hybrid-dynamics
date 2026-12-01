@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+import signal
 import subprocess
 import time
 from pathlib import Path, PurePosixPath
@@ -36,7 +37,9 @@ JOBS = [
     (arm, seed) for seed in range(5) for arm in ("orthoreg", "l2", "symbolic")
 ]
 FIT_TIMEOUT_S = 90 * 60
-DEFAULT_HOURLY_RATE = 1.41
+SUITE_TIMEOUT_S = 12 * 3600
+COMMIT_RESERVE_S = 30
+DEFAULT_HOURLY_RATE = 1.15
 CAP_USD = 40.0
 OVERHEAD_RESERVE_USD = 5.0
 RUN_ID_PATTERN = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}")
@@ -52,7 +55,10 @@ def check_budget(rate, pilot_seconds=None):
         if not 0 < pilot_seconds * 1.25 <= FIT_TIMEOUT_S:
             raise ValueError("The pilot plus 25% timing margin exceeds the per-fit timeout")
         planning_seconds = pilot_seconds * (1 + 1.25 * (len(JOBS) - 1))
-        print(f"Projected total with reserve: ${rate * planning_seconds / 3600 + OVERHEAD_RESERVE_USD:.2f}")
+        projected = rate * planning_seconds / 3600 + OVERHEAD_RESERVE_USD
+        if projected > CAP_USD:
+            raise ValueError(f"The pilot-based projection would cost ${projected:.2f}")
+        print(f"Projected total with reserve: ${projected:.2f}", flush=True)
 
 
 def validate_run_id(run_id):
@@ -66,46 +72,208 @@ def reserve_launch(run_id, phase, rate):
         batch.put_file(marker, f"/{run_id}/{phase}-launch.json")
 
 
-def invoke(run_id, *arguments):
-    subprocess.run(
-        ["bash", entrypoint, *arguments],
-        cwd=workspace,
-        env={**os.environ, "RUN_DIR": str(mount / run_id)},
-        check=True,
-    )
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path, payload):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def fit_directory(run_id, arm, seed):
+    return Path(mount / run_id / arm / str(seed))
+
+
+def invoke(run_id, *arguments, checkpoint=None, deadline=None):
+    command = ["bash", entrypoint, *arguments]
+    env = {**os.environ, "RUN_DIR": str(mount / run_id)}
+    if checkpoint is None:
+        subprocess.run(command, cwd=workspace, env=env, check=True)
+        return
+
+    checkpoint_mtime = checkpoint.stat().st_mtime_ns if checkpoint.is_file() else None
+    process = subprocess.Popen(command, cwd=workspace, env=env, start_new_session=True)
+    try:
+        while True:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                raise TimeoutError("The fit exhausted its shared attempt budget")
+            try:
+                exit_code = process.wait(timeout=min(remaining, 5))
+            except subprocess.TimeoutExpired:
+                if checkpoint.is_file() and (mtime := checkpoint.stat().st_mtime_ns) != checkpoint_mtime:
+                    volume.commit()
+                    checkpoint_mtime = mtime
+                continue
+            if exit_code:
+                raise subprocess.CalledProcessError(exit_code, command)
+            return
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+
+def write_pilot_receipt(run_id, audit, fit_start):
+    receipt = {
+        "seconds": audit["finished_at_unix"] - fit_start["started_at_unix"],
+        "gpu": fit_start["gpu"],
+        **audit["resources"],
+    }
+    write_json(Path(mount / run_id / "pilot.json"), receipt)
+    print(receipt, flush=True)
 
 
 @app.function(
     image=image,
     gpu="L4",
     cpu=(2.0, 2.0),
-    memory=(65536, 65536),
+    memory=(32768, 32768),
     timeout=FIT_TIMEOUT_S,
+    retries=modal.Retries(max_retries=1),
     max_containers=2,
     scaledown_window=2,
     block_network=True,
     volumes={str(mount): volume},
 )
 def run_fit(run_id, arm, seed):
-    start = time.monotonic()
-    import torch
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("The L4 CUDA device is unavailable")
+    started_at = time.time()
     volume.reload()
-    invoke(run_id, "--fit", arm, str(seed))
-    if (arm, seed) == JOBS[0]:
-        receipt = {"seconds": time.monotonic() - start, "gpu": torch.cuda.get_device_name()}
-        Path(mount / run_id / "pilot.json").write_text(json.dumps(receipt), encoding="utf-8")
-        print(receipt)
-    volume.commit()
+    validate_run_id(run_id)
+    if (arm, seed) not in JOBS:
+        raise ValueError(f"Unknown fit {(arm, seed)}")
+    fit_dir = fit_directory(run_id, arm, seed)
+    audit_path = fit_dir / "audit.json"
+    if audit_path.is_file():
+        return
+
+    fit_dir.mkdir(parents=True, exist_ok=True)
+    start_path = fit_dir / "fit-start.json"
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            raise RuntimeError("The L4 CUDA device is unavailable")
+        fit_start = (
+            read_json(start_path) if start_path.is_file()
+            else {"started_at_unix": started_at, "gpu": torch.cuda.get_device_name()}
+        )
+        write_json(start_path, fit_start)
+        call_id = modal.current_function_call_id()
+        input_id = modal.current_input_id()
+        attempt_path = fit_dir / f"attempt-{time.time_ns()}.json"
+        attempt = {"function_call_id": call_id, "input_id": input_id, "started_at_unix": started_at}
+        write_json(attempt_path, attempt)
+        volume.commit()
+
+        # Leave time for cleanup, and keep retries inside the original fit's allowance.
+        deadline = fit_start["started_at_unix"] + FIT_TIMEOUT_S - COMMIT_RESERVE_S
+        try:
+            if time.time() >= deadline:
+                raise TimeoutError("No fit time remains after the previous attempt")
+            invoke(run_id, "--fit", arm, str(seed),
+                   checkpoint=fit_dir / "checkpoints/last.ckpt", deadline=deadline)
+            audit = read_json(audit_path)
+            if (arm, seed) == JOBS[0]:
+                write_pilot_receipt(run_id, audit, fit_start)
+        finally:
+            write_json(attempt_path, {**attempt, "finished_at_unix": time.time()})
+    finally:
+        volume.commit()
 
 
-@app.function(image=image, timeout=120, block_network=True, volumes={str(mount): volume})
+@app.function(image=image, cpu=2, memory=2048, timeout=180, block_network=True,
+              volumes={str(mount): volume})
 def collect(run_id):
     volume.reload()
-    invoke(run_id, "--aggregate")
+    try:
+        invoke(run_id, "--aggregate")
+    finally:
+        volume.commit()
+
+
+# The orchestrator needs Modal's input-plane endpoint to dispatch the isolated workers.
+@app.function(
+    image=image, cpu=0.5, memory=1024, timeout=SUITE_TIMEOUT_S,
+    volumes={str(mount): volume},
+)
+def orchestrate_suite(run_id: str, rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
+    started_at = time.time()
+    volume.reload()
+    validate_run_id(run_id)
+    check_budget(rate_usd_per_hour)
+    output = Path(mount / run_id)
+    complete = output / "suite-complete.json"
+    if complete.is_file():
+        return read_json(output / "summary.json")
+    output.mkdir(parents=True, exist_ok=True)
+    suite_start = output / "suite-start.json"
+    if suite_start.is_file():
+        first_attempt = read_json(suite_start)
+    else:
+        first_attempt = {
+            "function_call_id": modal.current_function_call_id(),
+            "input_id": modal.current_input_id(),
+            "started_at_unix": started_at,
+        }
+        write_json(suite_start, first_attempt)
+        volume.commit()
+
+    pilot_dir = fit_directory(run_id, *JOBS[0])
+    pilot_audit = pilot_dir / "audit.json"
+    if not pilot_audit.is_file():
+        run_fit.remote(run_id, *JOBS[0])
+        volume.reload()
+    audit = read_json(pilot_audit)
+    if not (output / "pilot.json").is_file():
+        # Recover if the audit reached the Volume before the worker wrote its receipt.
+        write_pilot_receipt(run_id, audit, read_json(pilot_dir / "fit-start.json"))
+        volume.commit()
+    receipt = read_json(output / "pilot.json")
+    resources = audit["resources"]
+    if (
+        not math.isfinite(receipt["seconds"])
+        or not 0 < resources["peak_rss_mib"] < 28_000
+        or not math.isfinite(resources["peak_cuda_mib"])
+        or any(receipt[key] != resources[key] for key in ("peak_rss_mib", "peak_cuda_mib"))
+    ):
+        raise ValueError(f"G-P2 failed: {receipt}")
+    check_budget(rate_usd_per_hour, receipt["seconds"])
+
+    pending = [(run_id, arm, seed) for arm, seed in JOBS[1:]
+               if not (fit_directory(run_id, arm, seed) / "audit.json").is_file()]
+    print(f"G-P2 passed. Starting {len(pending)} missing fits.", flush=True)
+    if pending:
+        for _ in run_fit.starmap(pending, order_outputs=False):
+            pass
+    collect.remote(run_id)
+    volume.reload()
+    if not (output / "per_seed.csv").is_file():
+        raise FileNotFoundError(output / "per_seed.csv")
+    summary = read_json(output / "summary.json")
+    finished_at = time.time()
+    write_json(complete, {
+        "run_id": run_id,
+        "function_call_id": modal.current_function_call_id(),
+        "input_id": modal.current_input_id(),
+        "first_attempt": first_attempt,
+        "finished_at_unix": finished_at,
+        "seconds": finished_at - started_at,
+        "end_to_end_seconds": finished_at - first_attempt["started_at_unix"],
+        "started_at_unix": started_at,
+        "fit_count": len(JOBS),
+        "dispatched_after_pilot": len(pending),
+        "rate_usd_per_hour": rate_usd_per_hour,
+        "pilot": receipt,
+    })
     volume.commit()
+    return summary
 
 
 @app.local_entrypoint()
@@ -118,10 +286,4 @@ def pilot(run_id: str, rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
 
 @app.local_entrypoint()
 def run_suite(run_id: str, rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
-    validate_run_id(run_id)
-    receipt = json.loads(b"".join(volume.read_file(f"{run_id}/pilot.json")))
-    check_budget(rate_usd_per_hour, receipt["seconds"])
-    reserve_launch(run_id, "suite", rate_usd_per_hour)
-    for _ in run_fit.starmap((run_id, arm, seed) for arm, seed in JOBS[1:]):
-        pass
-    collect.remote(run_id)
+    orchestrate_suite.remote(run_id, rate_usd_per_hour)

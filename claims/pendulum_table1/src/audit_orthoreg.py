@@ -5,6 +5,8 @@ import csv
 import hashlib
 import json
 import os
+import sys
+import time
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -20,6 +22,8 @@ SEEDS = range(5)
 SUPPORT_THRESHOLD = 1e-3
 DISPLAY_FACTORS = {"id": 1e2, "ood_t3": 1e-2}
 TRUE_SLOTS = (("x1", 0), ("x1", 1), ("sin(1 x0)", 1))
+STATE_PARITY_ATOL = 2e-6
+DERIVATIVE_PARITY_ATOL = 1.1e-4
 EVALUATION_SPLITS = {
     "id": ("id_test_data", "id_test_dataset"),
     "ood_t3": ("ood_test_data_t3", "ood_test_dataset_t3"),
@@ -126,6 +130,13 @@ def score_split(experiment, dataset, source, split):
     return {f"{split}_{metric}": score for metric, score in scores.items()}
 
 
+def trajectory_hash(states, times, derivatives):
+    fingerprint = hashlib.sha256()
+    for tensor in (states, times, derivatives):
+        fingerprint.update(tensor.cpu().numpy().tobytes())
+    return fingerprint.hexdigest()
+
+
 def write_json(path, record):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
@@ -133,9 +144,19 @@ def write_json(path, record):
 
 
 def fit(fit_dir, arm, seed, upstream, revision):
+    started = time.monotonic()
     import torch
     from lightning.fabric import seed_everything
+    from lightning.pytorch.callbacks import ModelCheckpoint
     from omegaconf import OmegaConf
+
+    checkpoint_interval = 500
+
+    class PeriodicCheckpoint(ModelCheckpoint):
+        def on_train_epoch_end(self, trainer, pl_module):
+            # Lightning 2.3 saves last.ckpt even on epochs outside every_n_epochs.
+            if (trainer.current_epoch + 1) % checkpoint_interval == 0:
+                super().on_train_epoch_end(trainer, pl_module)
 
     # Upstream resolves its data and checkpoint directories at import time.
     os.environ["ORTHOREG_OUTPUT_DIR"] = str(fit_dir.resolve() / "upstream")
@@ -152,10 +173,47 @@ def fit(fit_dir, arm, seed, upstream, revision):
     experiment = HybridExperiment(model, cfg)
     datamodule = HybridDataModule(cfg, data, library)
     _, _, trainer = setup_trainer(cfg)
-    trainer.fit(experiment, datamodule)
+    if os.environ.get("TQDM_DISABLE") == "1":
+        trainer.progress_bar_callback.disable()
+    training_device = trainer.strategy.root_device
+    checkpoint_dir = fit_dir / "checkpoints"
+    last_checkpoint = checkpoint_dir / "last.ckpt"
+    trainer.callbacks.append(PeriodicCheckpoint(
+        dirpath=str(checkpoint_dir), filename="periodic", every_n_epochs=checkpoint_interval,
+        save_last=True, save_top_k=0, save_on_train_epoch_end=True,
+    ))
+    trainer.fit(
+        experiment, datamodule,
+        ckpt_path=str(last_checkpoint) if last_checkpoint.is_file() else None,
+    )
     trainer.save_checkpoint(fit_dir / "final.ckpt")
-    experiment.eval()
+    # Lightning tears down onto CPU, while the upstream physical layer retains its original device.
+    experiment.to(training_device)
+    audit = evaluate_fit(experiment, datamodule, data, cfg)
 
+    resources = {}
+    if sys.platform == "linux":
+        import resource
+
+        resources["peak_rss_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    if training_device.type == "cuda":
+        resources["peak_cuda_mib"] = torch.cuda.max_memory_allocated(training_device) / 1024**2
+
+    write_json(fit_dir / "audit.json", {
+        "arm": arm,
+        "seed": seed,
+        "upstream_revision": revision,
+        "resources": resources,
+        "seconds": time.monotonic() - started,
+        "finished_at_unix": time.time(),
+        **audit,
+    })
+
+
+def evaluate_fit(experiment, datamodule, data, cfg):
+    import torch
+
+    experiment.eval()
     physical = experiment.net.model_phy
     coefficients = physical.get_coefficients().detach().cpu().numpy()
     truth = pendulum_support_mask(physical.feature_names)
@@ -166,10 +224,7 @@ def fit(fit_dir, arm, seed, upstream, revision):
         source = data[source_key]
         prepared = getattr(datamodule, prepared_key)
         metrics.update(score_split(experiment, prepared, source, split))
-        fingerprint = hashlib.sha256()
-        for tensor in (source.y, source.t, source.dy[cfg.model.diff_method]):
-            fingerprint.update(tensor.cpu().numpy().tobytes())
-        fingerprints[split] = fingerprint.hexdigest()
+        fingerprints[split] = trajectory_hash(source.y, source.t, source.dy[cfg.model.diff_method])
 
     penalty = None
     if cfg.model.hybrid_setting:
@@ -178,10 +233,7 @@ def fit(fit_dir, arm, seed, upstream, revision):
             _, _, residual = experiment.predict_derivative(features)
         penalty = orthogonality_penalty(features.cpu().numpy(), residual.cpu().numpy())
 
-    write_json(fit_dir / "audit.json", {
-        "arm": arm,
-        "seed": seed,
-        "upstream_revision": revision,
+    return {
         "trajectory_sha256": fingerprints,
         "train_matches_id": torch.equal(data["train_data"].y, data["id_test_data"].y),
         "training_orthogonality_penalty": penalty,
@@ -190,11 +242,52 @@ def fit(fit_dir, arm, seed, upstream, revision):
         "coefficients": coefficients.tolist(),
         "active_mask": active_mask.tolist(),
         "truth_mask": truth.tolist(),
-    })
+    }
+
+
+def compare_trajectory_caches(output, reference, run):
+    """Check numerical equivalence when workers generate different float32 bytes."""
+    import torch
+
+    directories = [output / row["arm"] / str(row["seed"]) / "upstream/datasets"
+                   for row in (reference, run)]
+    keys = [{path.name for path in directory.glob("PendulumDataset_*.pt")} for directory in directories]
+    if len(keys[0]) != 6 or keys[0] != keys[1]:
+        raise ValueError(f"Seed {run['seed']} {run['arm']} has different dataset cache keys")
+
+    fingerprints = [set(), set()]
+    max_state_delta = 0.0
+    max_derivative_delta = 0.0
+    for key in sorted(keys[0]):
+        tensors = []
+        for directory, hashes in zip(directories, fingerprints, strict=True):
+            _, _, _, times, states, derivatives, *_ = torch.load(
+                directory / key, map_location="cpu", weights_only=True,
+            )
+            dy = derivatives["smooth"]
+            hashes.add(trajectory_hash(states, times, dy))
+            tensors.append((times, states, dy))
+        (times, states, dy), (other_times, other_states, other_dy) = tensors
+        if (states.shape != other_states.shape or dy.shape != other_dy.shape
+                or not torch.equal(times, other_times) or not torch.equal(states[:, 0], other_states[:, 0])):
+            raise ValueError(f"Time grid, initial conditions or tensor dimensions differ for {key}")
+        state_delta = (states - other_states).abs().max().item()
+        derivative_delta = (dy - other_dy).abs().max().item()
+        if not (state_delta <= STATE_PARITY_ATOL and derivative_delta <= DERIVATIVE_PARITY_ATOL):
+            raise ValueError(f"Trajectory parity limits exceeded for {key}: {state_delta}, {derivative_delta}")
+        max_state_delta = max(max_state_delta, state_delta)
+        max_derivative_delta = max(max_derivative_delta, derivative_delta)
+
+    for row, hashes in zip((reference, run), fingerprints, strict=True):
+        if not set(row["trajectory_sha256"].values()) <= hashes:
+            raise ValueError(f"Cache fingerprints differ from the audit for {row['arm']}/{row['seed']}")
+    return {"method": "bounded_cache_comparison", "cache_count": len(keys[0]),
+            "state_max_abs": max_state_delta, "smoothed_derivative_max_abs": max_derivative_delta}
 
 
 def aggregate(output):
     runs = []
+    parity = []
     for seed in SEEDS:
         seed_runs = []
         for arm in ARM_SETTINGS:
@@ -203,12 +296,15 @@ def aggregate(output):
             if (record["arm"], record["seed"]) != (arm, seed):
                 raise ValueError(f"Run identity does not match {audit_path}")
             seed_runs.append(record)
-        if any(
-            run["trajectory_sha256"] != seed_runs[0]["trajectory_sha256"]
-            or run["upstream_revision"] != seed_runs[0]["upstream_revision"]
-            for run in seed_runs
-        ):
-            raise ValueError(f"Seed {seed} arms used different trajectories or upstream revisions")
+        reference = seed_runs[0]
+        for run in seed_runs[1:]:
+            if run["upstream_revision"] != reference["upstream_revision"]:
+                raise ValueError(f"Seed {seed} arms used different upstream revisions")
+            comparison = (
+                {"method": "exact_sha256"} if run["trajectory_sha256"] == reference["trajectory_sha256"]
+                else compare_trajectory_caches(output, reference, run)
+            )
+            parity.append({"seed": seed, "reference_arm": reference["arm"], "arm": run["arm"], **comparison})
         runs.extend(seed_runs)
 
     metric_names = tuple(runs[0]["metrics"])
@@ -241,6 +337,11 @@ def aggregate(output):
     write_json(output / "summary.json", {
         "upstream_revision": runs[0]["upstream_revision"],
         "seeds": list(SEEDS),
+        "trajectory_parity": {
+            "state_atol": STATE_PARITY_ATOL,
+            "smoothed_derivative_atol": DERIVATIVE_PARITY_ATOL,
+            "comparisons": parity,
+        },
         "paired_differences": pairs,
         "summary": summary,
     })

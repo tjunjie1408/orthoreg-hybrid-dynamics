@@ -1,0 +1,6 @@
+{
+  "seconds": 130.43835163116455,
+  "gpu": "NVIDIA L4",
+  "peak_rss_mib": 3886.7109375,
+  "peak_cuda_mib": 1187.1376953125
+}
