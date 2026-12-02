@@ -287,3 +287,165 @@ def pilot(run_id: str, rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
 @app.local_entrypoint()
 def run_suite(run_id: str, rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
     orchestrate_suite.remote(run_id, rate_usd_per_hour)
+
+
+ABLATION_CAP_USD = 10.0
+ablation_image = image.add_local_file(
+    root / "orthoreg_ablation.py", str(workspace / "orthoreg_ablation.py")
+)
+
+
+def run_ablation_command(command, checkpoint, deadline):
+    checkpoint_mtime = checkpoint.stat().st_mtime_ns if checkpoint.is_file() else None
+    process = subprocess.Popen(command, cwd=workspace, start_new_session=True)
+    try:
+        while True:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                raise TimeoutError("The ablation fit exhausted its attempt budget")
+            try:
+                exit_code = process.wait(timeout=min(remaining, 5))
+            except subprocess.TimeoutExpired:
+                if checkpoint.is_file() and (mtime := checkpoint.stat().st_mtime_ns) != checkpoint_mtime:
+                    volume.commit()
+                    checkpoint_mtime = mtime
+                continue
+            if exit_code:
+                raise subprocess.CalledProcessError(exit_code, command)
+            return
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+
+@app.function(
+    image=ablation_image,
+    gpu="L4",
+    cpu=(2.0, 2.0),
+    memory=(32768, 32768),
+    timeout=FIT_TIMEOUT_S,
+    retries=modal.Retries(max_retries=1),
+    max_containers=4,
+    scaledown_window=2,
+    block_network=True,
+    volumes={str(mount): volume},
+)
+def run_ablation_fit(run_id: str, condition: str, arm: str, seed: int):
+    started_at = time.time()
+    volume.reload()
+    validate_run_id(run_id)
+    fit_dir = Path(mount / run_id / condition / arm / str(seed))
+    audit_path = fit_dir / "audit.json"
+    if audit_path.is_file():
+        return read_json(audit_path)
+
+    fit_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            raise RuntimeError("The L4 CUDA device is unavailable")
+        upstream = workspace / "data/upstream/OrthoReg"
+        revision = subprocess.check_output(
+            ["git", "-C", str(upstream), "rev-parse", "HEAD"], encoding="utf-8"
+        ).strip()
+        os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+        os.environ["MPLBACKEND"] = "Agg"
+        os.environ["TQDM_DISABLE"] = "1"
+        deadline = started_at + FIT_TIMEOUT_S - COMMIT_RESERVE_S
+        checkpoint = fit_dir / "checkpoints/last.ckpt"
+        command = [
+            "python", "-u", str(workspace / "orthoreg_ablation.py"), "fit",
+            str(fit_dir), condition, arm, str(seed), str(upstream), revision,
+        ]
+        run_ablation_command(command, checkpoint, deadline)
+        return read_json(audit_path)
+    finally:
+        volume.commit()
+
+
+@app.function(
+    image=ablation_image,
+    cpu=0.5,
+    memory=1024,
+    timeout=SUITE_TIMEOUT_S,
+    block_network=False,
+    volumes={str(mount): volume},
+)
+def orchestrate_ablation(run_id: str = "pendulum-ablation-v1", rate_usd_per_hour: float = DEFAULT_HOURLY_RATE):
+    import sys
+
+    started_at = time.time()
+    volume.reload()
+    validate_run_id(run_id)
+    if str(workspace) not in sys.path:
+        sys.path.insert(0, str(workspace))
+    from orthoreg_ablation import aggregate_ablation, expected_ablation_jobs
+
+    jobs = expected_ablation_jobs()
+    output = Path(mount / run_id)
+    complete = output / "ablation-complete.json"
+    if complete.is_file():
+        return read_json(complete)
+    output.mkdir(parents=True, exist_ok=True)
+
+    pilot_job = jobs[0]
+    pilot_audit_path = output / pilot_job[0] / pilot_job[1] / str(pilot_job[2]) / "audit.json"
+    if pilot_audit_path.is_file():
+        pilot_audit = read_json(pilot_audit_path)
+    else:
+        pilot_audit = run_ablation_fit.remote(run_id, *pilot_job)
+        volume.reload()
+
+    pilot_seconds = pilot_audit["seconds"]
+    resources = pilot_audit["resources"]
+    projected_cost = rate_usd_per_hour * (len(jobs) * pilot_seconds * 1.25) / 3600 + 2.0
+    pilot_gate = {
+        "pilot_job": list(pilot_job),
+        "pilot_seconds": pilot_seconds,
+        "peak_rss_mib": resources.get("peak_rss_mib"),
+        "peak_cuda_mib": resources.get("peak_cuda_mib"),
+        "projected_cost_usd": projected_cost,
+        "passed": (
+            math.isfinite(pilot_seconds)
+            and pilot_seconds * 1.25 <= FIT_TIMEOUT_S
+            and 0 < resources.get("peak_rss_mib", 0) < 28_000
+            and projected_cost <= ABLATION_CAP_USD
+        ),
+    }
+    write_json(output / "ablation-pilot-gate.json", pilot_gate)
+    volume.commit()
+    print(f"Ablation pilot gate: {pilot_gate}", flush=True)
+    if not pilot_gate["passed"]:
+        raise RuntimeError(f"Ablation pilot gate failed: {pilot_gate}")
+
+    pending = [
+        (run_id, condition, arm, seed)
+        for condition, arm, seed in jobs[1:]
+        if not (output / condition / arm / str(seed) / "audit.json").is_file()
+    ]
+    print(f"Dispatching {len(pending)} remaining ablation fits", flush=True)
+    if pending:
+        for _ in run_ablation_fit.starmap(pending, order_outputs=False):
+            pass
+
+    volume.reload()
+    aggregate_ablation(output)
+    finished_at = time.time()
+    completion = {
+        "run_id": run_id,
+        "function_call_id": modal.current_function_call_id(),
+        "input_id": modal.current_input_id(),
+        "fits": len(jobs),
+        "dispatched_after_pilot": len(pending),
+        "wall_seconds": finished_at - started_at,
+        "pilot_gate": pilot_gate,
+    }
+    write_json(complete, completion)
+    volume.commit()
+    return completion

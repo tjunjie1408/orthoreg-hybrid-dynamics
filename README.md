@@ -53,3 +53,9 @@ MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --detach modal_app.py::orchestrate
 The `neurips26-orthoreg-runs` Volume holds fit checkpoints, raw logs, and merged evidence under the run ID. `suite-complete.json` appears after aggregation succeeds. Use one active orchestrator per run ID.
 
 The measured run is `pendulum-suite-v2`. The tracked fit logs retain diagnostics and the training stop messages. The original logs, including terminal redraws, remain on the Volume.
+
+## Secondary Causal Root-Cause Ablation Audit (`pendulum-ablation-v1`)
+
+An additional 51-fit L4 causal ablation ([`orthoreg_ablation.py`](orthoreg_ablation.py), Modal app `ap-xvodGZ7uyA9QSWbARFgKeh`, `1,947.481 s` wall time, `$2.303` recorded billing) tested each paper-vs-code divergence (`l1=0.001 vs 0.003`, `100` steps, `hidden_dim=128`, `20` bias-included slots, column-standardized `Θ`, and a `seed=1001` held-out ID split) over `seeds 0..2`:
+- **Root cause of the OOD-T3 reversal:** Only equalizing symbolic `l1=0.001` reversed the baseline `OOD-T3` disadvantage (`ΔOOD-T3: +2.663e-4 -> −9.787e-5`); aligning all four paper settings (`paper_aligned`) tightened the advantage to `−5.617e-5 ± 8.801e-6` (`−4.958e-5 ± 4.441e-6` with normalized `Θ`).
+- **Remaining gap & damping:** Even under `paper_aligned`, `F1` stayed `0.348` (`<< 0.93`), `OOD-T3` stayed `~0.0271`, `0/30` OrthoReg fits (and `2/21` L2 fits) recovered `x1 -> v'` damping, and `id_heldout` matched `id_released`. See [`figures/orthoreg_causal_ablation.png`](figures/orthoreg_causal_ablation.png), [`figures/orthoreg_causal_ablation.csv`](figures/orthoreg_causal_ablation.csv), and [NOTES.md](NOTES.md#secondary-causal-root-cause-ablation-audit-pendulum-ablation-v1).

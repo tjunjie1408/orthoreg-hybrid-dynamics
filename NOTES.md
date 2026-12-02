@@ -64,3 +64,26 @@ For a grey-box ApexPINN extension, define a small operator library for the known
 
 - **LinkedIn hook** — Can a neural residual hide the equation you were looking for? Plot paired ID-versus-OOD error arrows on log axes and show the recovered support by seed.
 - **Resume hook** — Audited 15 PyTorch/Hydra pendulum fits on Modal across five seeds. OrthoReg selected four fewer terms on average than L2 and had slightly higher shifted-parameter derivative error in every pair.
+
+## Secondary Causal Root-Cause Ablation Audit (`pendulum-ablation-v1`)
+
+To isolate why the released Table 1 configuration reversed OOD-T3 ordering and missed linear damping (`x1 -> x1'`), we evaluated an 8-condition, 51-fit L4 causal ablation matrix (`seeds 0, 1, 2`, Modal app `ap-xvodGZ7uyA9QSWbARFgKeh`, wall time `1,947.481 s`, recorded Modal billing **`$2.30299393`**) implemented in [`orthoreg_ablation.py`](orthoreg_ablation.py) without modifying [`claims/pendulum_table1/results.json`](claims/pendulum_table1/results.json). Every fit checks both the released training-identical ID split (`seed=0`) and an independent held-out ID split (`seed=1001`), plus explicit `|W[x1 -> v']|` damping recovery (`true α = 0.20`).
+
+- **Pilot gate (`baseline/orthoreg`, `seed=0`):** `140.693 s`, host RSS `3,974.96 MiB`, CUDA peak `1,055.84 MiB`, projected cost `$4.87 <= $10.00` (`passed: true`).
+
+| Contrast (`OrthoReg arm − Matched baseline`, `n=3`, `Mean ± Sample SD`) | Δ Support F1 | Δ Active Terms | Δ Held-out ID Norm. MSE | Δ OOD-T3 Norm. MSE | OrthoReg / Baseline `α` > `1e-3` |
+|---|---:|---:|---:|---:|---:|
+| `baseline` (`600/64/18`, `l1: 0.003 vs 0.001`) | `+0.089 ± 0.142` | `−3.67 ± 1.53` | `+3.502e-5 ± 5.513e-5` | **`+2.663e-4 ± 1.028e-4`** | `0/3` vs `0/3` |
+| `equal_l1_0001` (`both l1=0.001`) | `+0.046 ± 0.042` | `−3.67 ± 5.51` | `−1.489e-5 ± 2.099e-5` | **`−9.787e-5 ± 8.806e-5`** | `0/3` vs `0/3` |
+| `equal_l1_0003` (`both l1=0.003`) | `−0.073 ± 0.126` | `+2.00 ± 3.46` | `+4.343e-5 ± 7.469e-5` | `+3.179e-5 ± 2.019e-4` | `0/3` vs `0/3` |
+| `time_100` (`100` steps, `l1: 0.003 vs 0.001`) | `+0.051 ± 0.131` | `−2.33 ± 0.58` | `+3.853e-6 ± 1.701e-6` | `+1.813e-4 ± 1.544e-5` | `0/3` vs `0/3` |
+| `width_128` (`hidden=128`, `l1: 0.003 vs 0.001`) | `+0.028 ± 0.211` | `−2.00 ± 1.00` | `+1.316e-5 ± 1.351e-5` | `+2.166e-4 ± 1.733e-5` | `0/3` vs `0/3` |
+| `slots_20` (`include_bias=True`, `l1: 0.003 vs 0.001`) | `+0.159 ± 0.217` | `−5.67 ± 5.03` | `+3.858e-6 ± 4.212e-6` | `+1.701e-4 ± 8.667e-5` | `0/3` vs `1/3` |
+| `centered_theta` vs `equal_l1_0001/l2` (`both l1=0.001`) | `+0.013 ± 0.087` | `−1.00 ± 3.46` | `+4.487e-6 ± 3.797e-6` | **`−9.492e-5 ± 3.772e-5`** | `0/3` vs `0/3` |
+| `paper_aligned` (`100/128/20`, `both l1=0.001`) | `−0.001 ± 0.071` | `−1.33 ± 0.58` | `−3.361e-6 ± 3.792e-6` | **`−5.617e-5 ± 8.801e-6`** | `0/3` vs `1/3` |
+| `paper_aligned` Norm. Theta vs `l2` (`both l1=0.001`) | `−0.005 ± 0.048` | `−2.00 ± 5.20` | `−3.510e-6 ± 9.274e-6` | **`−4.958e-5 ± 4.441e-6`** | `0/3` vs `1/3` |
+
+- **Causal attribution conclusions:**
+  1. **Symbolic L1 asymmetry (`0.003` vs `0.001`) drove the released OOD-T3 reversal:** Changing time steps (`100`), MLP width (`128`), or bias inclusion (`20` slots) individually left `ΔOOD-T3 >= +1.701e-4` (OrthoReg worse `3/3`), whereas equalizing symbolic `l1=0.001` alone flipped `ΔOOD-T3` negative (`−9.787e-5`), and combining all four paper settings (`100/128/20 + l1=0.001`) stabilized the gain (`−5.617e-5 ± 8.801e-6`, `3/3` pairs).
+  2. **Residual gap to Table 1 remains unresolved:** Even under `paper_aligned` and column-standardized `Θ`, `OOD-T3` analytic normalized MSE hovered near `0.0271` (`0.02708–0.02714`) and `Support F1` stayed `0.343–0.600`, while `x1 -> v'` damping was recovered (`> 1e-3`) in **`0/30`** OrthoReg fits (stayed below threshold in `30/30`; max condition-mean magnitude `4.395e-5` vs true `0.20`) and in **`2/21`** L2 fits (`1/3` in `slots_20` and `1/3` in `paper_aligned`).
+  3. **Held-out ID rules out memorization:** Across all 51 fits, `id_released` and `id_heldout` (`seed=1001`) normalized MSE differed only at the `~1e-6` level (e.g., `baseline/orthoreg`: `5.615e-5` vs `5.643e-5`). See [`figures/orthoreg_causal_ablation.png`](figures/orthoreg_causal_ablation.png) and [`figures/orthoreg_causal_ablation.csv`](figures/orthoreg_causal_ablation.csv).
