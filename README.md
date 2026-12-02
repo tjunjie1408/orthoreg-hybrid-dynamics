@@ -6,7 +6,7 @@ This workspace targets the medium library mismatch claim in Table 1 of OrthoReg 
 
 We fit OrthoReg, the L2-regularized hybrid, and pure symbolic regression for seeds 0–4 with the released 2,000-epoch schedule. Scores cover support F1, active coefficient slots above `1e-3`, and derivative MSE on ID and the 1.2× OOD-T3 parameter shift before shifted-data refitting. The released ID split reuses the training trajectories in all 15 fits. [Task card](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers/resolve/main/data/p/2606.19145.json)
 
-OrthoReg used fewer active terms and had higher ID error than L2 in every seed. The mean paired F1 gain was 0.063 and varied in sign. OrthoReg had slightly higher OOD-T3 error in every seed, reversing the reported OOD ordering under the released configuration. The paper describes a different time grid, network width, and library size, so the verdict for the paper's setup is inconclusive. [Audit notes](NOTES.md)
+OrthoReg used fewer active terms and had higher ID error than L2 in every seed. The mean paired F1 gain was 0.063 and varied in sign. OrthoReg had slightly higher OOD-T3 error in every seed, reversing the reported OOD ordering under the released configuration. The paper describes a different time grid, network width and depth, and library size. The release's `num_layers=3` builds two hidden layers and three linear layers. The paper describes three hidden layers, which requires `num_layers=4`. The Table 1 verdict is inconclusive. [Audit notes](NOTES.md) · [Appendix G.4](https://arxiv.org/html/2606.19145v2#A7.SS4)
 
 | Metric (mean ± sample SD) | OrthoReg | L2 hybrid | Pure symbolic | Paired OrthoReg − L2 |
 |---|---:|---:|---:|---:|
@@ -19,7 +19,7 @@ The table uses the analytic vector field for both derivative metrics. The full e
 
 [ID and OOD-T3 tradeoff](figures/orthoreg_id_vs_ood_tradeoff.png) · [Coefficient support](figures/orthoreg_support_heatmap.png)
 
-Table 1 reports ID in units of ×10⁻² and OOD-T3 in units of ×10². The audit keeps the unscaled normalized values and displays them after multiplication by 100 and 0.01, respectively. The five-seed summaries use sample SD and report the within-seed OrthoReg minus L2 differences. [Audit notes](NOTES.md)
+Table 1 reports ID in units of ×10⁻² and OOD-T3 in units of ×10². The audit keeps the unscaled normalized values and displays them after multiplication by 100 and 0.01, respectively. The measured hybrid OOD-T3 error is about 0.027 raw, or 2.7e-4 on the Table 1 display scale. The measured values are roughly 2–5 orders of magnitude below the published display entries of 0.02, 7.90, and 34.00 for OrthoReg, L2, and pure symbolic, respectively. The five-seed summaries use sample SD and report the within-seed OrthoReg minus L2 differences. [Audit notes](NOTES.md) · [Table 1](https://arxiv.org/html/2606.19145v2#S5.T1)
 
 ## Local replay
 
@@ -28,7 +28,7 @@ From this directory, build the environment and fetch the upstream checkout while
 ```bash
 python -m pip install -r env/requirements.txt
 bash data/fetch.sh
-python -m pytest -q -p no:cacheprovider tests/test_orthoreg_metrics.py
+python -m pytest -q -p no:cacheprovider tests
 ```
 
 The fit commands run offline and write checkpoints, logs, coefficients, and metrics under the claim's log directory. Rerunning with the same `RUN_DIR` skips completed fits and resumes interrupted fits from their latest 500-epoch checkpoint when available. Use a fresh `RUN_DIR` for an independent replay. The pilot and full local sweep default to separate directories.
@@ -54,8 +54,12 @@ The `neurips26-orthoreg-runs` Volume holds fit checkpoints, raw logs, and merged
 
 The measured run is `pendulum-suite-v2`. The tracked fit logs retain diagnostics and the training stop messages. The original logs, including terminal redraws, remain on the Volume.
 
-## Secondary Causal Root-Cause Ablation Audit (`pendulum-ablation-v1`)
+## Secondary Pendulum Ablation (`pendulum-ablation-v1`)
 
-An additional 51-fit L4 causal ablation ([`orthoreg_ablation.py`](orthoreg_ablation.py), Modal app `ap-xvodGZ7uyA9QSWbARFgKeh`, `1,947.481 s` wall time, `$2.303` recorded billing) tested each paper-vs-code divergence (`l1=0.001 vs 0.003`, `100` steps, `hidden_dim=128`, `20` bias-included slots, column-standardized `Θ`, and a `seed=1001` held-out ID split) over `seeds 0..2`:
-- **Root cause of the OOD-T3 reversal:** Only equalizing symbolic `l1=0.001` reversed the baseline `OOD-T3` disadvantage (`ΔOOD-T3: +2.663e-4 -> −9.787e-5`); aligning all four paper settings (`paper_aligned`) tightened the advantage to `−5.617e-5 ± 8.801e-6` (`−4.958e-5 ± 4.441e-6` with normalized `Θ`).
-- **Remaining gap & damping:** Even under `paper_aligned`, `F1` stayed `0.348` (`<< 0.93`), `OOD-T3` stayed `~0.0271`, `0/30` OrthoReg fits (and `2/21` L2 fits) recovered `x1 -> v'` damping, and `id_heldout` matched `id_released`. See [`figures/orthoreg_causal_ablation.png`](figures/orthoreg_causal_ablation.png), [`figures/orthoreg_causal_ablation.csv`](figures/orthoreg_causal_ablation.csv), and [NOTES.md](NOTES.md#secondary-causal-root-cause-ablation-audit-pendulum-ablation-v1).
+Appendix G.7 and the release use symbolic L1 weights of 0.003 for OrthoReg and 0.001 for L2. That comparison varies neural regularization and symbolic sparsity together. In the released architecture, equalizing L1 at 0.001 changed the mean paired OOD-T3 gap (OrthoReg minus L2) from +2.663e-4 to −9.787e-5 across three seeds (paired two-sided `p = 0.19`, statistically inconclusive). Equalizing at 0.003 left the mean positive (+3.179e-5). [Appendix G.7](https://arxiv.org/html/2606.19145v2#A7.SS7)
+
+The historical `paper_aligned` condition used 100 time points, width 128, 20 coefficient slots, two hidden layers, and equal L1 at 0.001. Its paired OOD-T3 gap was −5.617e-5 ± 8.801e-6 with raw features and −4.958e-5 ± 4.441e-6 with standardized features for OrthoReg. The `paper_g7_true` condition uses the same grid, width, and slots with three hidden layers and the published arm-specific L1 weights.
+
+In `paper_g7_true`, OrthoReg had mean F1 0.4167 vs 0.3526 for L2, selected 5.67 vs 9.33 terms, and had higher held-out ID error (4.719e-5 vs 2.532e-5). Its analytic OOD-T3 error was higher in all three pairs, with a mean paired gap of +1.878e-4 ± 2.209e-5 (sample SD). Damping recovery was 0/3 for each arm. Across 57 ablation fits, damping was active in 0/33 OrthoReg fits and 2/24 L2 fits.
+
+[Ablation figure](figures/orthoreg_causal_ablation.png) · [Paired contrasts](figures/orthoreg_causal_ablation.csv) · [Per-fit metrics](figures/orthoreg_causal_ablation_per_fit.csv) · [Ablation notes](NOTES.md#secondary-pendulum-ablation-pendulum-ablation-v1)

@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 from pathlib import Path
@@ -19,9 +20,37 @@ FEATURES_20 = ["1", *FEATURES_18]
 
 def test_ablation_matrix_counts_and_uniqueness():
     jobs = ablation.expected_ablation_jobs()
-    assert len(jobs) == 51
-    assert len(set(jobs)) == 51
+    assert len(jobs) == len(set(jobs)) == 57
     assert sum(1 for condition, _, _ in jobs if condition == "paper_aligned") == 9
+    assert {(arm, seed) for condition, arm, seed in jobs if condition == "paper_g7_true"} == {
+        (arm, seed) for arm in ("orthoreg", "l2") for seed in (0, 1, 2)
+    }
+
+
+def test_compose_ablation_config_sets_paper_depth_and_keeps_historical_default(tmp_path):
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    (configs / "config.yaml").write_text(
+        "defaults:\n  - dataset: pendulum\n  - model: hybrid_sindy\n  - _self_\n"
+        "training:\n  regularization: l2\n  seed: 0\n  retrain: true\n"
+        "  plot_trajectories: true\n  symbolic_threshold: 0.045\n",
+        encoding="utf-8",
+    )
+    for group, name, body in (
+        ("dataset", "pendulum", "forecaster: {granularity: 600, times: 1}\n"),
+        ("model", "hybrid_sindy", "hidden_dim: 64\nnum_layers: 3\n"),
+    ):
+        (configs / group).mkdir()
+        (configs / group / f"{name}.yaml").write_text(body, encoding="utf-8")
+
+    g7 = ablation.compose_ablation_config(tmp_path, "paper_g7_true", "orthoreg", 1)
+    historical = ablation.compose_ablation_config(tmp_path, "paper_aligned", "orthoreg", 1)
+    assert g7.model.num_layers == 4
+    assert historical.model.num_layers == 3
+    assert g7.model.hidden_dim == 128
+    assert g7.dataset.forecaster.granularity == 100
+    assert g7.training.l1_reg_weight == 0.003
+    assert historical.training.l1_reg_weight == 0.001
 
 
 def test_standardized_orthogonality_penalty_invariance_and_constant_column():
@@ -69,6 +98,7 @@ def test_aggregate_ablation_paired_contrasts(tmp_path):
         "id_released_analytic_normalized",
         "id_heldout_analytic_normalized",
         "ood_t3_analytic_normalized",
+        "ood_t3_normalized",
         "raw_orthogonality_penalty",
         "standardized_orthogonality_penalty",
     )
@@ -88,6 +118,7 @@ def test_aggregate_ablation_paired_contrasts(tmp_path):
             "spec": {
                 "n_steps": spec["n_steps"],
                 "hidden_dim": spec["hidden_dim"],
+                **({"num_layers": spec["num_layers"]} if "num_layers" in spec else {}),
                 "include_bias": spec["include_bias"],
                 **arm_cfg,
             },
@@ -96,10 +127,21 @@ def test_aggregate_ablation_paired_contrasts(tmp_path):
         }), encoding="utf-8")
 
     summary = ablation.aggregate_ablation(tmp_path)
-    assert summary["fits"] == 51
+    assert summary["fits"] == 57
     contrast = summary["paired_contrasts"]["baseline/orthoreg_minus_baseline/l2"]
     assert contrast["summary"]["ood_t3_analytic_normalized"]["mean"] == pytest.approx(0.1)
     assert contrast["summary"]["ood_t3_analytic_normalized"]["sample_sd"] == pytest.approx(0.0)
     assert contrast["summary"]["active_terms"]["mean"] == pytest.approx(-3.0)
-    assert (tmp_path / "ablation_per_seed.csv").is_file()
+    with (tmp_path / "ablation_per_seed.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 57
+    assert {row["num_layers"] for row in rows if row["condition"] == "paper_aligned"} == {"3"}
+    g7_rows = [row for row in rows if row["condition"] == "paper_g7_true"]
+    assert len(g7_rows) == 6
+    assert {row["num_layers"] for row in g7_rows} == {"4"}
+    assert g7_rows[0]["ood_t3_normalized"] == "0.11"
+    with (tmp_path / "ablation_contrasts.csv").open(encoding="utf-8", newline="") as stream:
+        contrasts = {row["contrast"]: row for row in csv.DictReader(stream)}
+    assert len(contrasts) == len(ablation.PAIRED_CONTRASTS)
+    assert "paper_g7_true/orthoreg_minus_paper_g7_true/l2" in contrasts
     assert (tmp_path / "ablation_summary.json").is_file()

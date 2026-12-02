@@ -29,8 +29,9 @@ claims:
     justification: >-
       In 15 fits using the release, OrthoReg used four fewer terms on average and had higher ID and OOD-T3
       error in every L2 pair. The mean paired F1 gain was 0.063 (sample SD 0.174). All ID trajectories matched
-      training. The released time grid, network width, and library size differ from the paper, limiting the
-      conclusion about Table 1.
+      training. The released time grid, network width and depth, and library size differ from the paper,
+      limiting the conclusion about Table 1. The symbolic L1 weights match Appendix G.7
+      (OrthoReg 0.003, L2 0.001) and limit attribution to the choice of neural regularizer.
 provenance:
   harness: codex
   models: [gpt-6.2-sol]

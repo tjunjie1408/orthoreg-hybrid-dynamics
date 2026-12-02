@@ -41,7 +41,6 @@ DEFAULT_HORIZON = 6.0
 ID_PARAMS = {"omega0": 1.0, "alpha": 0.2, "beta1": 0.3, "beta2": 0.25, "beta3": 0.15}
 OOD_SCALE = 1.2
 
-# Eight experimental conditions (51 total L4 fits across seeds 0, 1, 2).
 ABLATION_SPECS = {
     "baseline": {
         "n_steps": 600,
@@ -107,12 +106,24 @@ ABLATION_SPECS = {
         },
     },
     "paper_aligned": {
+        "label": "100/128/20 + equal L1=0.001 (2 hidden layers)",
         "n_steps": 100,
         "hidden_dim": 128,
         "include_bias": True,
         "arms": {
             "orthoreg": {"reg": "orthogonal", "l1": 0.001, "standardize_theta": False},
             "orthoreg_centered": {"reg": "orthogonal", "l1": 0.001, "standardize_theta": True},
+            "l2": {"reg": "l2", "l1": 0.001, "standardize_theta": False},
+        },
+    },
+    "paper_g7_true": {
+        "label": "Appendix G.7 + 3 hidden layers (100/128/20)",
+        "n_steps": 100,
+        "hidden_dim": 128,
+        "num_layers": 4,
+        "include_bias": True,
+        "arms": {
+            "orthoreg": {"reg": "orthogonal", "l1": 0.003, "standardize_theta": False},
             "l2": {"reg": "l2", "l1": 0.001, "standardize_theta": False},
         },
     },
@@ -132,6 +143,7 @@ PAIRED_CONTRASTS = (
     ("paper_aligned", "orthoreg", "paper_aligned", "l2"),
     ("paper_aligned", "orthoreg_centered", "paper_aligned", "l2"),
     ("paper_aligned", "orthoreg_centered", "paper_aligned", "orthoreg"),
+    ("paper_g7_true", "orthoreg", "paper_g7_true", "l2"),
 )
 
 
@@ -193,6 +205,7 @@ def compose_ablation_config(upstream, condition, arm, seed):
     with initialize_config_dir(config_dir=str(upstream.resolve() / "configs"), version_base=None):
         cfg = compose(config_name="config", overrides=overrides)
     OmegaConf.update(cfg, "model.hidden_dim", spec["hidden_dim"], force_add=True)
+    OmegaConf.update(cfg, "model.num_layers", int(spec.get("num_layers", 3)), force_add=True)
     OmegaConf.update(cfg, "training.l1_reg_weight", float(arm_cfg["l1"]), force_add=True)
     OmegaConf.update(cfg, "dataset.forecaster.granularity", int(spec["n_steps"]), force_add=True)
     OmegaConf.update(cfg, "dataset.forecaster.times", 1, force_add=True)
@@ -429,6 +442,7 @@ def fit_ablation_unit(fit_dir, condition, arm, seed, upstream, revision):
         "spec": {
             "n_steps": spec["n_steps"],
             "hidden_dim": spec["hidden_dim"],
+            "num_layers": cfg.model.num_layers,
             "include_bias": spec["include_bias"],
             "reg": arm_cfg["reg"],
             "l1": arm_cfg["l1"],
@@ -455,6 +469,41 @@ def _mean_sd(values):
     if len(values) > 1:
         return {"mean": float(mean(values)), "sample_sd": float(stdev(values))}
     return {"mean": float(values[0]), "sample_sd": 0.0}
+
+
+def write_contrast_csv(path, contrasts, arms):
+    rows = []
+    for cond_a, arm_a, cond_b, arm_b in PAIRED_CONTRASTS:
+        key = f"{cond_a}/{arm_a}_minus_{cond_b}/{arm_b}"
+        paired = contrasts[key]["summary"]
+        a = arms[cond_a][arm_a]
+        b = arms[cond_b][arm_b]
+        label = ABLATION_SPECS[cond_a].get("label", cond_a)
+        rows.append({
+            "contrast": key,
+            "label": f"{label}: {arm_a} vs {arm_b} ({cond_b})"
+            if cond_a != cond_b else f"{label}: {arm_a} vs {arm_b}",
+            "delta_ood_t3_analytic_norm": paired["ood_t3_analytic_normalized"]["mean"],
+            "sd_ood_t3_analytic_norm": paired["ood_t3_analytic_normalized"]["sample_sd"],
+            "delta_id_heldout_analytic_norm": paired["id_heldout_analytic_normalized"]["mean"],
+            "sd_id_heldout_analytic_norm": paired["id_heldout_analytic_normalized"]["sample_sd"],
+            "delta_support_f1": paired["support_f1"]["mean"],
+            "sd_support_f1": paired["support_f1"]["sample_sd"],
+            "delta_active_terms": paired["active_terms"]["mean"],
+            "sd_active_terms": paired["active_terms"]["sample_sd"],
+            "a_damping_active_rate": a["damping_active"]["mean"],
+            "b_damping_active_rate": b["damping_active"]["mean"],
+            "a_damping_abs_mean": a["damping_abs"]["mean"],
+            "b_damping_abs_mean": b["damping_abs"]["mean"],
+            "a_id_released_norm": a["id_released_analytic_normalized"]["mean"],
+            "a_id_heldout_norm": a["id_heldout_analytic_normalized"]["mean"],
+            "b_id_released_norm": b["id_released_analytic_normalized"]["mean"],
+            "b_id_heldout_norm": b["id_heldout_analytic_normalized"]["mean"],
+        })
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def aggregate_ablation(run_dir):
@@ -502,17 +551,20 @@ def aggregate_ablation(run_dir):
         }
 
     csv_fields = (
-        "condition", "arm", "seed", "n_steps", "hidden_dim", "include_bias",
+        "condition", "condition_label", "arm", "seed", "n_steps", "hidden_dim", "num_layers", "include_bias",
         "reg", "l1", "standardize_theta", "seconds", *metric_names,
     )
     with (run_dir / "ablation_per_seed.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=csv_fields)
+        writer = csv.DictWriter(stream, fieldnames=csv_fields, lineterminator="\n")
         writer.writeheader()
         for payload in ordered_records:
+            condition = payload["condition"]
             writer.writerow({
-                "condition": payload["condition"],
+                "condition": condition,
+                "condition_label": ABLATION_SPECS[condition].get("label", condition),
                 "arm": payload["arm"],
                 "seed": payload["seed"],
+                "num_layers": 3,
                 **payload["spec"],
                 "seconds": payload["seconds"],
                 **payload["metrics"],
@@ -530,6 +582,7 @@ def aggregate_ablation(run_dir):
         "arms": arm_summaries,
         "paired_contrasts": contrasts,
     }
+    write_contrast_csv(run_dir / "ablation_contrasts.csv", contrasts, arm_summaries)
     write_json(run_dir / "ablation_summary.json", summary)
     return summary
 

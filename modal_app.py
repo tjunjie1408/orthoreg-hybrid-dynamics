@@ -390,8 +390,15 @@ def orchestrate_ablation(run_id: str = "pendulum-ablation-v1", rate_usd_per_hour
     jobs = expected_ablation_jobs()
     output = Path(mount / run_id)
     complete = output / "ablation-complete.json"
+    pending_jobs = [
+        (condition, arm, seed)
+        for condition, arm, seed in jobs
+        if not (output / condition / arm / str(seed) / "audit.json").is_file()
+    ]
     if complete.is_file():
-        return read_json(complete)
+        previous = read_json(complete)
+        if previous.get("fits") == len(jobs) and not pending_jobs:
+            return previous
     output.mkdir(parents=True, exist_ok=True)
 
     pilot_job = jobs[0]
@@ -401,6 +408,7 @@ def orchestrate_ablation(run_id: str = "pendulum-ablation-v1", rate_usd_per_hour
     else:
         pilot_audit = run_ablation_fit.remote(run_id, *pilot_job)
         volume.reload()
+        pending_jobs.remove(pilot_job)
 
     pilot_seconds = pilot_audit["seconds"]
     resources = pilot_audit["resources"]
@@ -426,8 +434,7 @@ def orchestrate_ablation(run_id: str = "pendulum-ablation-v1", rate_usd_per_hour
 
     pending = [
         (run_id, condition, arm, seed)
-        for condition, arm, seed in jobs[1:]
-        if not (output / condition / arm / str(seed) / "audit.json").is_file()
+        for condition, arm, seed in pending_jobs
     ]
     print(f"Dispatching {len(pending)} remaining ablation fits", flush=True)
     if pending:

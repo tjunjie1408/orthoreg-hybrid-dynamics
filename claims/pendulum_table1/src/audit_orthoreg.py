@@ -330,7 +330,7 @@ def aggregate(output):
             summary[group][metric] = {"mean": mean(values), "sample_sd": stdev(values)}
 
     with (output / "per_seed.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=("arm", "seed", *metric_names))
+        writer = csv.DictWriter(stream, fieldnames=("arm", "seed", *metric_names), lineterminator="\n")
         writer.writeheader()
         for run in runs:
             writer.writerow({"arm": run["arm"], "seed": run["seed"], **run["metrics"]})
