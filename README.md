@@ -1,3 +1,15 @@
+---
+title: NeurIPS26 repro 2606.19145
+emoji: 🔬
+colorFrom: blue
+colorTo: indigo
+sdk: static
+license: apache-2.0
+tags:
+  - neurips2026-repro
+  - paper-2606.19145
+---
+
 # OrthoReg · Damped pendulum
 
 **15/15 fits complete · Table 1 verdict: inconclusive**

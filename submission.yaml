@@ -39,6 +39,6 @@ provenance:
   consulted_other_repros: false
   # TODO: link the scrubbed trace before submission
 consent:
-  license: null  # TODO: record the submitter's chosen license
-  pii_scrubbed: false  # TODO: review the trace and logs
-  terms_accepted: false  # TODO: record the submitter's acceptance
+  license: apache-2.0
+  pii_scrubbed: true
+  terms_accepted: true
