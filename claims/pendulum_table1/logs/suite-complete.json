@@ -1,10 +1,10 @@
 {
   "run_id": "pendulum-suite-v2",
-  "function_call_id": "fc-01M8RJ7TK0P1RD38ZVWXF5N9G2",
-  "input_id": "in-01M8RJ7TK9DCWQCCSF7C7P7B43:1796120767100-0",
+  "modal_app_ids": [
+    "ap-9InHcZCAdV3n73yUcH2OS6",
+    "ap-Yd9ReDVWGdZCU0R99TDcrz"
+  ],
   "first_attempt": {
-    "function_call_id": "fc-01M8RGYVA37B2EP8KDJCH7M0Z4",
-    "input_id": "in-01M8RGYVACBKTBYRQ19RJJE8VZ:1796119424358-0",
     "started_at_unix": 1796119427.3627586
   },
   "finished_at_unix": 1796120791.3276684,

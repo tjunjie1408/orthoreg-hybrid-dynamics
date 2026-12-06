@@ -11,14 +11,15 @@ compute:
   hardware: NVIDIA L4, 2 physical CPU cores, 32 GiB RAM per fit
   gpu_hours: 0.5227684116666667  # Modal execution time summed over 15 L4 inputs
   job_ids:
-    - fc-01M8RGYVA37B2EP8KDJCH7M0Z4  # Training orchestrator
-    - fc-01M8RGYZNFPD4GGJB4YCF6Q6VZ  # Gate fit
-    - fc-01M8RH3J6HH5WBQ4138E2ZNT0S  # Remaining 14 fits
-    - fc-01M8RHYC1NB2ZM61FBQGR6PR2G  # Initial aggregation rejected differing hashes
-    - fc-01M8RJ7TK0P1RD38ZVWXF5N9G2  # Recovery orchestrator
-    - fc-01M8RJ7YY30QPTHF6H4CPYAWY7  # Verified aggregation
+    - ap-9InHcZCAdV3n73yUcH2OS6  # Primary 15-fit sweep
+    - ap-Yd9ReDVWGdZCU0R99TDcrz  # Recovery aggregation
+    - ap-btJPYAPTYYdxJ4Ob6WdiRB  # Trajectory parity check 1
+    - ap-YxZfxnsjMWekEfOKfv3w6P  # Trajectory parity check 2
+    - ap-lo4BPrZqU9qBe9Zw5qLsYc  # Trajectory parity check 3
+    - ap-xvodGZ7uyA9QSWbARFgKeh  # Secondary 51-fit ablation
+    - ap-Izza7tfXE2C6mu5HXuO3oQ  # Secondary 6-fit Appendix G.7 ablation
 claims:
-  - id: "2606.19145/pendulum_table1"  # TODO: confirm the organizer's canonical claim ID
+  - id: "2606.19145/pendulum_table1"
     anchor: Table 1, damped pendulum with medium library mismatch
     scale: full
     scale_notes: Three released arms, 2,000 epochs and 1,000 trajectories per split, five seeds. Claim scope covers four Table 1 quantities.
@@ -30,8 +31,8 @@ claims:
       In 15 fits using the release, OrthoReg used four fewer terms on average and had higher ID and OOD-T3
       error in every L2 pair. The mean paired F1 gain was 0.063 (sample SD 0.174). All ID trajectories matched
       training. The released time grid, network width and depth, and library size differ from the paper,
-      limiting the conclusion about Table 1. The symbolic L1 weights match Appendix G.7
-      (OrthoReg 0.003, L2 0.001) and limit attribution to the choice of neural regularizer.
+      limiting the conclusion about Table 1. Because the arms also use different symbolic L1 weights
+      matching Appendix G.7 (OrthoReg 0.003, L2 0.001), the gap cannot be attributed to the neural regularizer alone.
 provenance:
   harness: codex
   models: [gpt-6.2-sol]

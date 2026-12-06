@@ -10,7 +10,7 @@
 
 ## 0. IMRaD Structural Deconstruction Map
 
-*Why read non-linearly: IMRaD is the author's linear writing order, whereas scientific verification requires jumping to the quantitative claims and discrepancy traps first. Recall that **R = Results (empirical evidence)**, not "Reason".*
+*Why read non-linearly: IMRaD is the author's linear writing order, whereas scientific verification requires jumping to the quantitative claims and discrepancy traps first.*
 
 | IMRaD Section | Paper Scope & What the Authors Argue | What to Extract During Audit |
 |---|---|---|
@@ -31,8 +31,8 @@
 4. **Correctness & First-Instinct Red Flags:**
    - **Red Flag 1 (Asymmetric Display Multipliers):** Table 1 scales ID normalized derivative MSE by `×10²` (printed with header `×10⁻²`, meaning printed `1.89` = `0.0189` raw) and OOD-T3 by `×10⁻²` (printed with header `×10²`, meaning printed `7.90` = `790` raw). Misreading these shifts raw ratios by $10^4\times$.
    - **Red Flag 2 (Undefined `±` Dispersion & Rounding):** Published `± 0.00` and unresolved `±` definition (`sample SD` vs `population SD` vs `SE`) flagged the task card as `review: "revise"`.
-   - **Red Flag 3 (Shared Generator Cache & Config Divergences):** Inspection of pinned defaults showed discrepancies between paper prose (`100` time steps, width `128`, `20` slots) and released Hydra configs (`600` steps, width `64`, `18` slots).
-5. **Clarity:** The governing pendulum equation (`Eq. 9`) and `OOD-T3` parameter transform ($1.2\times$) are crystal clear; exact support thresholding, pure-symbolic L1 regularization weight, target smoothing, and dataset split independence require direct inspection of the pinned source.
+   - **Red Flag 3 (Paper-vs-Config Divergences):** Inspection of pinned defaults showed discrepancies between paper prose (`100` time steps, width `128`, `20` slots) and released Hydra configs (`600` steps, width `64`, `18` slots).
+5. **Clarity:** The governing pendulum equation (`Eq. 9`) and `OOD-T3` parameter transform ($1.2\times$) are explicit; exact support thresholding, pure-symbolic L1 regularization weight, target smoothing, and dataset split independence require direct inspection of the pinned source.
 
 ---
 
@@ -92,7 +92,7 @@
 | OOD-T3 Normalized MSE (Released) | `0.027176 ± 0.000160` | `0.026948 ± 0.000071` | `0.040964 ± 0.001044` | **`+2.280e-4 ± 9.922e-5`** | **Higher in `5/5` pairs (reverses Table 1 ordering)** |
 | OOD-T3 Normalized MSE (Analytic Eq. 9) | `0.027181 ± 0.000160` | `0.026953 ± 0.000071` | `0.040972 ± 0.001045` | **`+2.280e-4 ± 9.921e-5`** | Ordering reversal persists on analytic ground truth |
 
-- **Pending Administrative Items:** Owner `consent` (`license`, `pii_scrubbed`, `terms_accepted`), canonical claim registry confirmation, sanitized agent trace URL, and HF Space submission remain pending.
+- **Manifest & Trace:** Owner consent, Apache-2.0 license, and the sanitized agent trace URL are recorded in [submission.yaml](submission.yaml).
 
 ---
 
