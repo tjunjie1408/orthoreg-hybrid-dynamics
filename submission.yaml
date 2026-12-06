@@ -28,11 +28,11 @@ claims:
     verdict: inconclusive
     confidence: 0.95  # Judgment about the verdict, independent of sampling uncertainty
     justification: >-
-      In 15 fits using the release, OrthoReg used four fewer terms on average and had higher ID and OOD-T3
-      error in every L2 pair. The mean paired F1 gain was 0.063 (sample SD 0.174). All ID trajectories matched
-      training. The released time grid, network width and depth, and library size differ from the paper,
-      limiting the conclusion about Table 1. Because the arms also use different symbolic L1 weights
-      matching Appendix G.7 (OrthoReg 0.003, L2 0.001), the gap cannot be attributed to the neural regularizer alone.
+      In 15 released fits, OrthoReg used four fewer terms on average and had higher ID and OOD-T3
+      error in every L2 pair. Mean paired F1 gain was 0.063 (SD 0.174); ID splits reused training
+      data. Released grid, width, depth, and library size differ from the paper, limiting Table 1
+      conclusions. Because arms use different symbolic L1 weights (0.003 vs 0.001), the gap cannot
+      be attributed to the neural regularizer alone.
 provenance:
   harness: codex
   models: [gpt-6.2-sol]
