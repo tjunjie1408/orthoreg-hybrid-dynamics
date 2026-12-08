@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OrthoReg Hybrid Dynamics Reproduction (arXiv:2606.19145)</title>
+<title>OrthoReg damped pendulum audit (arXiv:2606.19145)</title>
 <style>
   :root {
     color-scheme: light;
@@ -18,6 +18,12 @@
     --red: #ea4335;
     --orange: #fa7b17;
     --yellow: #fbbc04;
+    --ok-bg: #e6f4ea;
+    --ok-fg: #137333;
+    --warn-bg: #fef7e0;
+    --warn-fg: #b06000;
+    --bad-bg: #fce8e6;
+    --bad-fg: #c5221f;
     --link: #1a73e8;
     --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
   }
@@ -28,8 +34,8 @@
     background: var(--bg);
     color: var(--fg);
     font-family: "Google Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: 14.5px;
+    line-height: 1.62;
   }
   .g-bar {
     height: 3px;
@@ -37,23 +43,23 @@
     background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fa7b17 50% 75%, #fbbc04 75% 100%);
   }
   .page {
-    max-width: 1200px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 14px 18px 28px;
+    padding: 18px 20px 38px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
   a { color: var(--link); }
   .hero {
-    background: linear-gradient(135deg, #ffffff 0%, #f8faff 58%, #fff8f1 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #f8faff 62%, #fffbf2 100%);
     border: 1px solid var(--bd);
     border-radius: 14px;
-    padding: 16px 20px;
+    padding: 20px 22px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .hero-top {
     display: flex;
@@ -74,7 +80,7 @@
     gap: 5px;
     font-size: 11.5px;
     font-weight: 600;
-    padding: 2px 9px;
+    padding: 2px 10px;
     border-radius: 999px;
     border: 1px solid var(--bd);
     background: #ffffff;
@@ -95,23 +101,24 @@
     color: #b05a00;
   }
   .pill-status {
-    background: #fef3e6;
-    border-color: #f9cb9c;
-    color: #9c4a00;
+    background: #fef7e0;
+    border-color: #fde293;
+    color: #b06000;
     font-weight: 700;
     letter-spacing: 0.02em;
   }
   .hero h1 {
     margin: 0;
-    font-size: 22px;
-    line-height: 1.25;
+    font-size: 24px;
+    line-height: 1.26;
     letter-spacing: -0.015em;
     color: var(--fg);
   }
   .hero-sub {
     margin: 0;
-    color: var(--muted);
-    font-size: 13.5px;
+    color: #3c4043;
+    font-size: 14.5px;
+    max-width: 82ch;
   }
   .nav-bar {
     display: flex;
@@ -174,7 +181,7 @@
     border: 1px solid var(--bd);
     border-top: 3px solid var(--blue);
     border-radius: 12px;
-    padding: 11px 13px;
+    padding: 12px 14px;
     box-shadow: var(--shadow);
     transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -199,14 +206,14 @@
     font-variant-numeric: tabular-nums;
   }
   .kpi-sub {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
   }
   .card {
     background: var(--bg);
     border: 1px solid var(--bd);
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 18px 22px;
     box-shadow: var(--shadow);
   }
   .section-head {
@@ -215,21 +222,225 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .section-head h2 {
+  .section-head h2, .article-sec h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 17.5px;
     font-weight: 700;
     letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .article-sec h2 {
+    margin-bottom: 10px;
+  }
+  .article-sec h3 {
+    margin: 16px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .article-prose p {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.66;
+    color: var(--fg);
+    max-width: 82ch;
+  }
+  .article-prose p:last-child {
+    margin-bottom: 0;
+  }
+  .article-prose ul {
+    margin: 6px 0 12px;
+    padding-left: 20px;
+    max-width: 82ch;
+  }
+  .article-prose li {
+    margin: 5px 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .callout-note {
+    margin: 12px 0;
+    padding: 11px 14px;
+    background: #f8faff;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: #3c4043;
+    max-width: 82ch;
   }
   .hint {
     font-size: 12px;
     color: var(--muted);
   }
+  .val-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .val-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .val-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .val-bad { background: var(--bad-bg); color: var(--bad-fg); }
+  .glance-table th {
+    width: 195px;
+    background: #f8faff;
+    color: #3c4043;
+    font-weight: 600;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  td, th {
+    border: 1px solid var(--bd);
+    padding: 7px 11px;
+    text-align: left;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    background: #f8faff;
+    color: #3c4043;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--surface);
+  }
+  tbody tr:hover {
+    background: #f1f6fe;
+  }
+  .fig-inline {
+    margin: 14px 0 4px;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fig-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) {
+    .fig-pair { grid-template-columns: minmax(0, 1fr); }
+  }
+  .fig-pair .fig-inline {
+    margin: 0;
+  }
+  .fig-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fig-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fig-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--blue);
+  }
+  .fig-num.n-red { background: var(--red); }
+  .fig-num.n-orange { background: var(--orange); }
+  .fig-num.n-yellow { background: var(--yellow); color: #202124; }
+  .fig-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .fig-csv {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fig-btn {
+    appearance: none;
+    border: 1px solid var(--bd);
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: border-color 150ms ease;
+  }
+  .fig-btn:hover {
+    border-color: var(--blue);
+  }
+  .fig-btn img {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+  figcaption {
+    color: #3c4043;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .appendix-details {
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    padding: 14px 20px;
+  }
+  .appendix-details > summary {
+    cursor: pointer;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--fg);
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .appendix-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .appendix-details[open] > summary {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bd);
+  }
   .claim {
     border: 1px solid var(--bd);
-    border-left: 4px solid var(--orange);
+    border-left: 4px solid var(--blue);
     background: #ffffff;
     border-radius: 10px;
     padding: 12px 15px;
@@ -248,125 +459,10 @@
   .claim p {
     margin: 6px 0 10px;
   }
-  .table-scroll {
-    overflow-x: auto;
-    margin: 6px 0 12px;
-  }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 0;
-    font-size: 13px;
-  }
-  td, th {
-    border: 1px solid var(--bd);
-    padding: 6px 10px;
-    text-align: left;
-    vertical-align: top;
-    font-variant-numeric: tabular-nums;
-  }
-  th {
-    background: #f8faff;
-    color: #3c4043;
-    font-weight: 700;
-  }
-  tbody tr:nth-child(even) {
-    background: var(--surface);
-  }
-  tbody tr:hover {
-    background: #f1f6fe;
-  }
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  @media (max-width: 760px) {
-    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  .fig-card {
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--bd);
-    border-radius: 10px;
-    padding: 10px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
-  }
-  .fig-card.fig-wide {
-    grid-column: 1 / -1;
-  }
-  .fig-card:hover {
-    border-color: var(--blue-soft);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-  }
-  .fig-title-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .fig-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--blue);
-  }
-  .fig-num.n-red { background: var(--red); }
-  .fig-num.n-orange { background: var(--orange); }
-  .fig-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--fg);
-  }
-  .fig-btn {
-    appearance: none;
-    border: 1px solid var(--bd);
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 6px;
-    cursor: zoom-in;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    transition: border-color 150ms ease;
-  }
-  .fig-btn:hover {
-    border-color: var(--blue);
-  }
-  .fig-btn img {
-    max-width: 100%;
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 5px;
-    background: #ffffff;
-  }
-  .fig-card.fig-wide .fig-btn img {
-    max-width: 960px;
-    margin: 0 auto;
-  }
-  figcaption {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.45;
-  }
   .article-head {
     border-bottom: 1px solid var(--bd);
     padding-bottom: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .article-title-group {
     display: flex;
@@ -423,24 +519,34 @@
   }
   .readme-body h1 {
     margin: 0 0 8px;
-    font-size: 19px;
+    font-size: 18px;
     border-bottom: 1px solid var(--bd);
     padding-bottom: 6px;
   }
   .readme-body h2 {
-    margin: 18px 0 6px;
+    margin: 18px 0 7px;
     font-size: 15.5px;
     color: var(--fg);
   }
   .readme-body h3 {
-    margin: 13px 0 5px;
-    font-size: 14px;
+    margin: 14px 0 5px;
+    font-size: 14.5px;
   }
   .readme-body p, .readme-body ul, .readme-body ol {
-    margin: 6px 0 10px;
+    margin: 6px 0 11px;
   }
   .readme-body li {
     margin: 3px 0;
+  }
+  .math-block {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    overflow-x: auto;
   }
   .md-hr {
     border: 0;
@@ -465,7 +571,7 @@
     padding: 1px 5px;
     border-radius: 4px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9em;
+    font-size: 0.89em;
   }
   pre {
     overflow-x: auto;
@@ -544,102 +650,243 @@
       </div>
       <span class="pill pill-status">INCONCLUSIVE · 15 Primary + 57 Ablations</span>
     </div>
-    <h1>OrthoReg Hybrid Symbolic-Neural Dynamics</h1>
-    <p class="hero-sub">Five-seed Modal L4 reproduction of Table 1 on the damped pendulum (15 fits) plus a 57-fit causal ablation isolating symbolic L1 weights and architecture.</p>
-    <nav class="nav-bar" aria-label="Evidence">
+    <h1>Does orthogonal regularization explain OrthoReg's pendulum results when the symbolic L1 weights match?</h1>
+    <p class="hero-sub">We tested Table 1 on the damped pendulum with 15 fits across five seeds. A separate 57-fit ablation tested sensitivity to the symbolic L1 weight, model architecture, and feature scaling.</p>
+    <nav class="nav-bar" aria-label="Evidence links">
       <a class="btn-primary" href="https://huggingface.co/datasets/tjunjie1408/neurips26-repro-2606.19145-orthoreg" target="_blank" rel="noopener">Open Artifact Dataset ↗</a>
-      <a class="nav-chip" href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">Paper report</a>
-      <a class="nav-chip" href="NOTES.md" data-doc="NOTES.md">Audit notes</a>
+      <a class="nav-chip" href="https://arxiv.org/html/2606.19145v2#S5.T1" target="_blank" rel="noopener">arXiv paper ↗</a>
+      <a class="nav-chip" href="https://github.com/richtertill/OrthoReg/tree/b535dabf44e8993ae75d45bcdeb8dc761eae87c2" target="_blank" rel="noopener">Upstream code ↗</a>
+      <a class="nav-chip" href="#article-card">Full reports ↓</a>
+      <a class="nav-chip" href="#manifest-details">Raw manifest ↓</a>
       <a class="nav-chip" href="submission.yaml">submission.yaml</a>
       <a class="nav-chip" href="claims/pendulum_table1/results.json">results.json</a>
-      <a class="nav-chip" href="figures/orthoreg_id_vs_ood_tradeoff.csv">ID vs OOD-T3 CSV</a>
-      <a class="nav-chip" href="figures/orthoreg_causal_ablation.csv">Causal ablation CSV</a>
     </nav>
   </header>
 
   <section class="kpi-strip" aria-label="Key reproduced metrics">
     <div class="kpi-card">
-      <div class="kpi-label">Active Terms (Sparsity)</div>
+      <div class="kpi-label">Mean active terms</div>
       <div class="kpi-value">4.8 vs 8.8</div>
-      <div class="kpi-sub">OrthoReg −4.0 ± 2.5 terms · F1 +0.063</div>
+      <div class="kpi-sub">OrthoReg vs L2 across five seeds</div>
     </div>
     <div class="kpi-card k-red">
-      <div class="kpi-label">OOD-T3 Gap (5/5 Pairs)</div>
-      <div class="kpi-value">+2.28e−4</div>
-      <div class="kpi-sub">0.02718 vs 0.02695 · reverses Table 1</div>
+      <div class="kpi-label">Mean paired OOD-T3 error gap</div>
+      <div class="kpi-value">+2.280 × 10⁻⁴</div>
+      <div class="kpi-sub">OrthoReg higher in all five primary pairs</div>
     </div>
     <div class="kpi-card k-orange">
-      <div class="kpi-label">Damping Recovery</div>
-      <div class="kpi-value">0 / 33</div>
-      <div class="kpi-sub">0/33 OrthoReg vs 2/24 L2 across 57 fits</div>
+      <div class="kpi-label">Damping recovery in ablations</div>
+      <div class="kpi-value">0/33 vs 2/24</div>
+      <div class="kpi-sub">OrthoReg vs L2 at |W| &gt; 10⁻³</div>
     </div>
     <div class="kpi-card k-yellow">
-      <div class="kpi-label">Equal L1 = 0.001 Flip</div>
-      <div class="kpi-value">−9.79e−5</div>
-      <div class="kpi-sub">Flips OOD-T3 gap · p = 0.19 inconclusive</div>
+      <div class="kpi-label">OOD-T3 gap with both L1 weights at 0.001</div>
+      <div class="kpi-value">−9.787 × 10⁻⁵</div>
+      <div class="kpi-sub">Three paired seeds, two-sided p = 0.19</div>
     </div>
   </section>
 
-  <section class="card" aria-labelledby="claims-heading">
+  <section class="card article-sec article-prose" aria-labelledby="glance-heading">
     <div class="section-head">
-      <h2 id="claims-heading">Claim &amp; Measured Quantities</h2>
-      <span class="hint">Loaded live from submission.yaml &amp; results.json</span>
+      <h2 id="glance-heading">At a glance</h2>
     </div>
-    <div id="claims" aria-live="polite"></div>
+    <div class="table-scroll">
+      <table class="glance-table">
+        <tbody>
+          <tr>
+            <th scope="row">Claim tested</th>
+            <td>Table 1 compares symbolic support and derivative error for OrthoReg, an L2 hybrid, and pure symbolic regression. The symbolic library captures only part of the pendulum's dynamics.</td>
+          </tr>
+          <tr>
+            <th scope="row">Verdict</th>
+            <td><span class="val-pill val-warn">Inconclusive</span> The released setup preserved the directions of sparsity and in-distribution error. The shifted-error ordering reversed, and the release differs from the architecture described in the paper.</td>
+          </tr>
+          <tr>
+            <th scope="row">What we ran</th>
+            <td>Three methods across five seeds, with 2,000 epochs per fit and 1,000 trajectories per split. A separate 57-fit ablation used seeds 0-2 and included held-out in-distribution trajectories.</td>
+          </tr>
+          <tr>
+            <th scope="row">How we scored</th>
+            <td>Support F1 uses the three true in-library coefficient slots and a magnitude threshold of 10⁻³. The table compares derivative error against the analytic field. The out-of-distribution test, OOD-T3, scales all five physical parameters by 1.2 and uses the original fitted weights.</td>
+          </tr>
+          <tr>
+            <th scope="row">Compute and cost</th>
+            <td>The primary sweep used 0.5228 GPU-hours on NVIDIA L4 and cost $0.6184 before credits. The 15 fits and aggregation recovery took 1,363.965 s from launch to completion.</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline replay</th>
+            <td><code>bash claims/pendulum_table1/run.sh</code> after preparing the environment and pinned source.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>In short</h3>
+    <p>OrthoReg penalizes overlap between the neural residual and the symbolic features. When a model can assign the same physics to either component, accurate predictions alone leave the recovered equation ambiguous.</p>
+    <p>OrthoReg used fewer terms than the L2 hybrid in all five primary pairs. It also had higher derivative error on both the original trajectories and the parameter-shifted trajectories in every pair.</p>
+    <p>The published comparison gives OrthoReg a stronger symbolic L1 penalty than the L2 hybrid. Setting both weights to 0.001 reversed the mean shifted-error gap in three pairs, with p = 0.19.</p>
   </section>
 
-  <section class="card" aria-labelledby="figures-heading">
+  <section class="card article-sec" aria-labelledby="findings-heading">
     <div class="section-head">
-      <h2 id="figures-heading">Reproduced Figures</h2>
-      <span class="hint">Click any plot to enlarge</span>
+      <h2 id="findings-heading">Findings in plain words</h2>
+      <span class="hint">Arms appear in the order OrthoReg, L2 hybrid, pure symbolic</span>
     </div>
-    <div class="gallery-grid">
-      <figure class="fig-card fig-wide">
-        <div class="fig-title-row">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check or quantity</th>
+            <th scope="col">What the paper reports</th>
+            <th scope="col">What the primary runs measured</th>
+            <th scope="col">What the comparison shows</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Active coefficient slots</th>
+            <td>3.6, 6.8, 11.4</td>
+            <td>4.8, 8.8, 11.4</td>
+            <td>OrthoReg selected 4.0 fewer slots than L2 on average (paired sample SD 2.55).</td>
+          </tr>
+          <tr>
+            <th scope="row">Support F1</th>
+            <td>0.93, 0.61, 0.43</td>
+            <td>0.432, 0.369, 0.426</td>
+            <td>OrthoReg had higher F1 than L2 in three pairs. The mean paired gain was 0.063 ± 0.174 (sample SD).</td>
+          </tr>
+          <tr>
+            <th scope="row">ID derivative error (×10⁻²)</th>
+            <td>1.89, 1.41, 1.27</td>
+            <td>0.003844, 0.001565, 1.447</td>
+            <td>OrthoReg had higher error than L2 in all five pairs. The ID split reused the training trajectories in all 15 fits.</td>
+          </tr>
+          <tr>
+            <th scope="row">OOD-T3 derivative error (×10²)</th>
+            <td>0.02, 7.90, 34.00</td>
+            <td>2.718 × 10⁻⁴, 2.695 × 10⁻⁴, 4.097 × 10⁻⁴</td>
+            <td>OrthoReg had higher error than L2 in all five pairs. The measured means were about 2 to 5 orders of magnitude below the printed entries.</td>
+          </tr>
+          <tr>
+            <th scope="row">Neural network and library</th>
+            <td>100 time points, width 128, three hidden layers, and 20 coefficient slots</td>
+            <td>600 time points, width 64, two hidden layers, and 18 coefficient slots</td>
+            <td>The release's <code>num_layers=3</code> counts the output layer. The paper's three hidden layers require <code>num_layers=4</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Symbolic L1 weights</th>
+            <td>0.003 for OrthoReg and 0.001 for L2</td>
+            <td>The primary comparison used those same weights.</td>
+            <td>The comparison varies both the symbolic penalty and the neural regularizer.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-tradeoff-heading">
+    <h2 id="sec-tradeoff-heading">The released setup reverses the shifted-error ordering</h2>
+    <p>On the analytic field, mean OOD-T3 normalized derivative MSE was 0.027181 for OrthoReg and 0.026953 for L2. The paired gap was +2.280 × 10⁻⁴ ± 9.921 × 10⁻⁵ (sample SD).</p>
+    <p>Table 1 expresses ID error in units of 10⁻² and OOD-T3 error in units of 10². To compare printed values, multiply raw ID scores by 100 and raw OOD-T3 scores by 0.01. The table above uses those same units.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
           <span class="fig-num">01</span>
-          <span class="fig-name">ID vs OOD-T3 Derivative Error Tradeoff</span>
+          <span class="fig-name">Derivative error before and after the parameter shift</span>
         </div>
-        <button class="fig-btn" type="button" data-zoom="figures/orthoreg_id_vs_ood_tradeoff.png" data-caption="Five-seed ID versus OOD-T3 derivative error across OrthoReg, L2, and Symbolic arms.">
-          <img src="figures/orthoreg_id_vs_ood_tradeoff.png" alt="ID versus OOD-T3 derivative error tradeoff across five paired seeds">
-        </button>
-        <figcaption>Five-seed ID versus OOD-T3 derivative error across OrthoReg, L2, and Symbolic arms.</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <div class="fig-title-row">
-          <span class="fig-num n-red">02</span>
-          <span class="fig-name">Symbolic Library Support Heatmap</span>
+        <div class="fig-csv">
+          <a href="figures/orthoreg_id_vs_ood_tradeoff.csv">orthoreg_id_vs_ood_tradeoff.csv</a>
         </div>
-        <button class="fig-btn" type="button" data-zoom="figures/orthoreg_support_heatmap.png" data-caption="Recovered symbolic library support heatmap showing missing damping terms across OrthoReg fits.">
-          <img src="figures/orthoreg_support_heatmap.png" alt="Recovered symbolic library terms per seed and method" loading="lazy">
-        </button>
-        <figcaption>Recovered symbolic library support heatmap showing missing damping terms across OrthoReg fits.</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <div class="fig-title-row">
-          <span class="fig-num n-orange">03</span>
-          <span class="fig-name">57-Fit L4 Causal Ablation</span>
-        </div>
-        <button class="fig-btn" type="button" data-zoom="figures/orthoreg_causal_ablation.png" data-caption="57-fit L4 causal ablation separating L1 weight settings (0.001 vs 0.003) and library effects.">
-          <img src="figures/orthoreg_causal_ablation.png" alt="Causal ablation across L1 strength, regularization, and library terms" loading="lazy">
-        </button>
-        <figcaption>57-fit L4 causal ablation separating L1 weight settings (0.001 vs 0.003) and library effects.</figcaption>
-      </figure>
-    </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/orthoreg_id_vs_ood_tradeoff.png" data-caption="Figure 1. Derivative error against the released smoothed targets across five paired seeds.">
+        <img src="figures/orthoreg_id_vs_ood_tradeoff.png" alt="Derivative error by method and seed on original and shifted pendulum trajectories" width="2448" height="1272">
+      </button>
+      <figcaption><strong>Figure 1.</strong> The plot uses the released smoothed derivative targets. Each arrow links the L2 fit to the OrthoReg fit for the same seed. The analytic targets give the same error ordering for the hybrids.</figcaption>
+    </figure>
   </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-support-heading">
+    <h2 id="sec-support-heading">Sparser equations still miss linear damping</h2>
+    <p>Linear damping, −0.2v, is one of three true terms the released library can express. Neither hybrid recovered its coefficient above the reporting threshold in any of the five primary seeds.</p>
+    <p>Pure symbolic regression retained damping in all five seeds and averaged 11.4 active terms. Across the ablation fits, damping passed the same threshold in 0 of 33 OrthoReg fits and 2 of 24 L2 fits.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
+          <span class="fig-num n-red">02</span>
+          <span class="fig-name">Recovered coefficient slots by method and seed</span>
+        </div>
+        <div class="fig-csv">
+          <a href="figures/orthoreg_support_heatmap.csv">orthoreg_support_heatmap.csv</a>
+          <a href="claims/pendulum_table1/logs/per_seed.csv">per_seed.csv</a>
+        </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/orthoreg_support_heatmap.png" data-caption="Figure 2. Recovered symbolic coefficients compared with the three true in-library slots.">
+        <img src="figures/orthoreg_support_heatmap.png" alt="Coefficient-support heatmap showing absent linear damping in both hybrid methods across all five seeds" width="2208" height="1728" loading="lazy">
+      </button>
+      <figcaption><strong>Figure 2.</strong> Coefficient slots count as active when |W| &gt; 10⁻³. The heatmap compares the selected slots with the known in-library support.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-ablation-heading">
+    <h2 id="sec-ablation-heading">Matching the symbolic penalty changes the mean error gap</h2>
+    <p>With the released architecture and the published L1 weights, OrthoReg's mean OOD-T3 error exceeded L2's by 2.663 × 10⁻⁴ across three pairs. At λ = 0.001 for both arms, the gap changed to −9.787 × 10⁻⁵ (two-sided paired p = 0.19). At λ = 0.003 for both, the gap was +3.179 × 10⁻⁵.</p>
+    <p>At the paper's grid, width, and library size, the two-hidden-layer models with equal L1 = 0.001 gave OrthoReg lower mean shifted error. With three hidden layers and the published unequal L1 weights, OrthoReg had higher shifted error in all three pairs (+1.878 × 10⁻⁴ ± 2.209 × 10⁻⁵, sample SD).</p>
+    <p>With three hidden layers and unequal weights, mean held-out ID error was 4.719 × 10⁻⁵ for OrthoReg and 2.532 × 10⁻⁵ for L2. The OOD-T3 gap changed across the tested settings. These runs leave the cause of the scale difference with Table 1 unresolved.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
+          <span class="fig-num n-orange">03</span>
+          <span class="fig-name">Paired comparisons across L1 and architecture settings</span>
+        </div>
+        <div class="fig-csv">
+          <a href="figures/orthoreg_causal_ablation.csv">orthoreg_causal_ablation.csv</a>
+          <a href="figures/orthoreg_causal_ablation_per_fit.csv">orthoreg_causal_ablation_per_fit.csv</a>
+        </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/orthoreg_causal_ablation.png" data-caption="Figure 3. Error and support comparisons across the 57-fit ablation, with three seeds per paired contrast.">
+        <img src="figures/orthoreg_causal_ablation.png" alt="Ablation comparisons for symbolic L1 weight, architecture, and feature scaling, with mixed shifted-error directions" width="2860" height="2068" loading="lazy">
+      </button>
+      <figcaption><strong>Figure 3.</strong> Each paired contrast summarizes three seeds. The shifted-error and support panels show means and sample standard deviations.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-limits-heading">
+    <h2 id="sec-limits-heading">Limits, scope, and offline reproduction</h2>
+    <p>The primary sweep covers one damped pendulum, one library-mismatch regime, and a single 1.2× parameter shift. Its ID scores measure fit on the training trajectories. The separate ablation scores held-out ID trajectories, with three seeds per contrast.</p>
+    <p>The released architecture, unequal L1 weights, and large OOD-T3 scale gap limit what these runs establish about Table 1. Protocol details and per-seed evidence are in the <a href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">paper report</a> and <a href="NOTES.md" data-doc="NOTES.md">audit notes</a>.</p>
+    <p>From the paper directory, install dependencies and fetch the pinned source with network access.</p>
+    <pre><code class="language-bash">python -m pip install -r env/requirements.txt
+bash data/fetch.sh</code></pre>
+    <p>Run the metric tests and replay the primary fits offline. Use a fresh <code>RUN_DIR</code> for an independent full replay.</p>
+    <pre><code class="language-bash">python -m pytest -q -p no:cacheprovider tests
+PILOT=1 bash claims/pendulum_table1/run.sh
+bash claims/pendulum_table1/run.sh</code></pre>
+  </section>
+
+  <details id="manifest-details" class="appendix-details">
+    <summary>
+      <span>Appendix A. Raw manifest and measured quantities</span>
+      <span class="hint">Loaded live from submission.yaml and results.json</span>
+    </summary>
+    <div id="claims" aria-live="polite"></div>
+  </details>
 
   <section class="card" id="article-card" aria-labelledby="logbook-heading">
     <div class="section-head article-head">
       <div class="article-title-group">
-        <h2 id="logbook-heading">Articles &amp; Audit Notes</h2>
+        <h2 id="logbook-heading">Appendix B. Full reports and audit notes</h2>
         <div class="doc-tabs" role="tablist" aria-label="Reproduction documents">
-          <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="README.md">Overview (README.md)</button>
-          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="PAPER_REPORT.md">Paper Report (PAPER_REPORT.md)</button>
-          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit Notes (NOTES.md)</button>
+          <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="PAPER_REPORT.md">Paper report</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit notes</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="README.md">Repository README</button>
         </div>
       </div>
-      <a class="raw-doc-link" id="raw-doc-link" href="README.md" target="_blank" rel="noopener">Raw README.md ↗</a>
+      <a class="raw-doc-link" id="raw-doc-link" href="PAPER_REPORT.md" target="_blank" rel="noopener">Raw PAPER_REPORT.md ↗</a>
     </div>
-    <div id="readme" class="readme-body">Loading article…</div>
+    <div id="readme" class="readme-body">Loading report…</div>
   </section>
 </main>
 <script>
@@ -650,7 +897,68 @@ const HR_LINE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
 const QUOTE_LINE = /^\s*>\s?(.*)$/;
 const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)+\s*\|?\s*$/;
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^()\s]+)\)|\*(?!\s)([^*]+?)\*|_(?!\s)([^_]+?)_(?!\w)/g;
-const DOC_FILES = new Set(["README.md", "PAPER_REPORT.md", "NOTES.md"]);
+const DOC_FILES = new Set(["PAPER_REPORT.md", "NOTES.md", "README.md"]);
+
+const SUP_MAP = {
+  "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+  "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾", "T": "ᵀ", "i": "ⁱ", "n": "ⁿ",
+};
+const SUB_MAP = {
+  "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+  "+": "₊", "-": "₋", "=": "₌", "(": "₍", ")": "₎", "a": "ₐ", "e": "ₑ", "i": "ᵢ", "j": "ⱼ",
+  "k": "ₖ", "n": "ₙ", "o": "ₒ", "p": "ₚ", "r": "ᵣ", "s": "ₛ", "t": "ₜ", "u": "ᵤ", "x": "ₓ",
+};
+const toSup = s => [...s].every(c => SUP_MAP[c]) ? [...s].map(c => SUP_MAP[c]).join("") : `^(${s})`;
+const toSub = s => [...s].every(c => SUB_MAP[c]) ? [...s].map(c => SUB_MAP[c]).join("") : `_${s}`;
+
+function texToUnicode(expr) {
+  let out = expr.trim();
+  out = out.replace(/\\begin\{[pb]?matrix\}([\s\S]*?)\\end\{[pb]?matrix\}/g, (_, body) =>
+    "[" + body.trim().split(/\\\\/).map(r => r.trim().split(/\s*&\s*/).join(", ")).join("; ") + "]"
+  );
+  for (let pass = 0; pass < 3; pass++) {
+    out = out.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2");
+    out = out.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    out = out.replace(/\\(?:operatorname|mathrm|text|mathbf|mathcal)\{([^{}]+)\}/g, "$1");
+  }
+  out = out.replace(/\\dot\{([A-Za-z])\}/g, "$1\u0307");
+  out = out.replace(/\\hat(?:\{([A-Za-z\\]+)\}|\s+([A-Za-z\\]+))/g, (_, a, b) => `${a || b}\u0302`);
+  out = out.replace(/\\bar(?:\{([A-Za-z]+)\}|\s+([A-Za-z]+))/g, (_, a, b) => `${a || b}\u0304`);
+  const SYM = [
+    [/\\alpha(?=\b|_)/g, "α"], [/\\beta(?=\b|_)/g, "β"], [/\\gamma\b/g, "γ"], [/\\delta\b/g, "δ"],
+    [/\\(?:varepsilon|epsilon)\b/g, "ε"], [/\\eta\b/g, "η"], [/\\theta\b/g, "θ"], [/\\lambda(?=\b|_)/g, "λ"],
+    [/\\mu\b/g, "μ"], [/\\nu\b/g, "ν"], [/\\pi\b/g, "π"], [/\\rho\b/g, "ρ"],
+    [/\\sigma\b/g, "σ"], [/\\tau\b/g, "τ"], [/\\(?:varphi|phi)\b/g, "φ"], [/\\psi\b/g, "ψ"],
+    [/\\omega(?=\b|_)/g, "ω"], [/\\Gamma\b/g, "Γ"], [/\\Delta\b/g, "Δ"], [/\\Theta\b/g, "Θ"],
+    [/\\Lambda\b/g, "Λ"], [/\\Sigma\b/g, "Σ"], [/\\Omega\b/g, "Ω"],
+    [/\\sum(?=\b|_)/g, "∑"], [/\\top\b/g, "T"], [/\\(sin|cos|tanh)\b/g, "$1"],
+    [/\\infty\b/g, "∞"], [/\\partial\b/g, "∂"], [/\\nabla\b/g, "∇"],
+    [/\\(?:to|rightarrow)\b/g, "→"], [/\\leftarrow\b/g, "←"], [/\\leftrightarrow\b/g, "↔"],
+    [/\\(?:leq|le)\b/g, "≤"], [/\\(?:geq|ge)\b/g, "≥"], [/\\neq\b/g, "≠"],
+    [/\\approx\b/g, "≈"], [/\\pm\b/g, "±"], [/\\times\b/g, "×"], [/\\cdot\b/g, "·"],
+    [/\\in\b/g, "∈"], [/\\notin\b/g, "∉"], [/\\subset\b/g, "⊂"],
+    [/\\(?:lVert|rVert)(?=\b|_)/g, "‖"], [/\\\|/g, "‖"], [/\\(?:ldots|dots)\b/g, "…"],
+    [/\\qquad/g, "  "], [/\\quad/g, " "], [/\\[,;!]/g, " "], [/\\#/g, "#"], [/\\([{}])/g, "$1"],
+  ];
+  for (const [re, rep] of SYM) out = out.replace(re, rep);
+  out = out.replace(/\^(?:\{([^{}]+)\}|([0-9+\-Tin]))/g, (_, braced, single) => toSup((braced ?? single).trim()));
+  out = out.replace(/_(?:\{([^{}]+)\}|([0-9+\-aeijknoprstux]))/g, (_, braced, single) => toSub((braced ?? single).trim()));
+  out = out.replace(/\{([^{}]+)\}/g, "$1");
+  return out.replace(/\s+/g, " ").trim();
+}
+
+function formatMathText(text) {
+  if (!text || (!text.includes("$") && !text.includes("\\("))) return text;
+  let out = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => texToUnicode(expr));
+  out = out.replace(/\\\(([^)]+)\\\)/g, (_, expr) => texToUnicode(expr));
+  out = out.replace(/\$([^\s$\n](?:[^$\n]*?[^\s$])?)\$/g, (full, expr, offset, src) => {
+    const after = src[offset + full.length] || "";
+    if (/\d/.test(after)) return full;
+    if (/^\d[\d,.]*(?:\b|$)/.test(expr) && !/[\\^_=<>+\-/*{}]/.test(expr)) return full;
+    return texToUnicode(expr);
+  });
+  return out;
+}
 
 function isRenderedHtml(text, contentType = "") {
   return /text\/html/i.test(contentType)
@@ -846,7 +1154,7 @@ async function read(path) { return (await readDocument(path)).text; }
 
 function appendSanitizedChildren(target, source) {
   for (const child of source.childNodes) {
-    if (child.nodeType === 3) { target.appendChild(document.createTextNode(child.nodeValue)); continue; }
+    if (child.nodeType === 3) { target.appendChild(document.createTextNode(formatMathText(child.nodeValue))); continue; }
     if (child.nodeType !== 1) continue;
     const tag = child.tagName.toUpperCase();
     if (STRIP_HTML_TAGS.has(tag) || child.classList?.contains("header-link")) continue;
@@ -891,19 +1199,27 @@ function add(parent, tag, value, cls) {
   parent.appendChild(el);
   return el;
 }
-function renderInline(parent, tokens) {
+function renderInline(parent, source) {
+  // Convert math before emphasis parsing can split a formula at an underscore.
+  const formatted = source.replace(/`[^`]+`|[^`]+/g, segment =>
+    segment.startsWith("`") ? segment : formatMathText(segment)
+  );
+  appendInlineTokens(parent, parseInline(formatted));
+}
+
+function appendInlineTokens(parent, tokens) {
   for (const t of tokens) {
     if (t.type === "text") parent.appendChild(document.createTextNode(t.text));
     else if (t.type === "code") add(parent, "code", t.text);
-    else if (t.type === "link") { const a = add(parent, "a"); a.setAttribute("href", t.href); renderInline(a, t.children); }
-    else renderInline(add(parent, t.type), t.children);
+    else if (t.type === "link") { const a = add(parent, "a"); a.setAttribute("href", t.href); appendInlineTokens(a, t.children); }
+    else appendInlineTokens(add(parent, t.type), t.children);
   }
 }
 function renderList(parent, list) {
   const el = add(parent, list.ordered ? "ol" : "ul");
   if (list.ordered && list.start !== 1) el.start = list.start;
   for (const item of list.items) {
-    const li = add(el, "li"); renderInline(li, parseInline(item.text));
+    const li = add(el, "li"); renderInline(li, item.text);
     for (const c of item.children) renderList(li, c);
   }
 }
@@ -914,7 +1230,7 @@ function renderTable(parent, tbl) {
   for (let j = 0; j < tbl.headers.length; j++) {
     const th = add(head, "th"); th.scope = "col";
     if (tbl.aligns[j] && tbl.aligns[j] !== "left") th.style.textAlign = tbl.aligns[j];
-    renderInline(th, parseInline(tbl.headers[j]));
+    renderInline(th, tbl.headers[j]);
   }
   const body = add(table, "tbody");
   for (const row of tbl.rows) {
@@ -922,7 +1238,7 @@ function renderTable(parent, tbl) {
     for (let j = 0; j < tbl.headers.length; j++) {
       const td = add(tr, "td");
       if (tbl.aligns[j] && tbl.aligns[j] !== "left") td.style.textAlign = tbl.aligns[j];
-      renderInline(td, parseInline(row[j] ?? ""));
+      renderInline(td, row[j] ?? "");
     }
   }
 }
@@ -932,10 +1248,12 @@ function renderMarkdown(parent, blocks) {
       const h = add(parent, "h" + b.level);
       const id = slugify(b.text);
       if (id) h.id = id;
-      renderInline(h, parseInline(b.text));
-    }
-    else if (b.type === "paragraph") renderInline(add(parent, "p"), parseInline(b.text));
-    else if (b.type === "hr") add(parent, "hr", undefined, "md-hr");
+      renderInline(h, b.text);
+    } else if (b.type === "paragraph") {
+      const trimmed = b.text.trim();
+      if (/^\$\$[\s\S]+\$\$$/.test(trimmed)) renderInline(add(parent, "div", undefined, "math-block"), trimmed);
+      else renderInline(add(parent, "p"), b.text);
+    } else if (b.type === "hr") add(parent, "hr", undefined, "md-hr");
     else if (b.type === "blockquote") renderMarkdown(add(parent, "blockquote", undefined, "md-quote"), b.blocks);
     else if (b.type === "table") renderTable(parent, b);
     else if (b.type === "code") { const c = add(add(parent, "pre"), "code", b.text); if (b.lang) c.className = "language-" + b.lang; }
@@ -955,7 +1273,7 @@ function renderQuantities(section, quantities) {
   for (const q of quantities) {
     const row = add(body, "tr");
     add(add(row, "td"), "code", q.key);
-    const pv = q.paper_value == null ? "—" : `${fmtVal(q.paper_value)}${q.unit ? " " + q.unit : ""}`;
+    const pv = q.paper_value == null ? fmtVal(q.paper_value) : `${fmtVal(q.paper_value)}${q.unit ? " " + q.unit : ""}`;
     add(row, "td", pv);
     add(row, "td", Array.isArray(q.measured) ? q.measured.map(fmtVal).join(", ") : fmtVal(q.measured));
   }
@@ -967,11 +1285,12 @@ function setupLightbox() {
   const title = add(head, "span", "", "lb-title");
   const closeBtn = add(head, "button", "Close", "lb-close");
   closeBtn.type = "button";
-  const img = add(dlg, "img", undefined, "lb-img");
+  let img = null;
   closeBtn.addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
   for (const btn of document.querySelectorAll("[data-zoom]")) {
     btn.addEventListener("click", () => {
+      if (!img) img = add(dlg, "img", undefined, "lb-img");
       img.src = btn.getAttribute("data-zoom");
       img.alt = btn.querySelector("img")?.alt || "";
       title.textContent = btn.getAttribute("data-caption") || "";
@@ -986,9 +1305,11 @@ window.addEventListener("DOMContentLoaded", async () => {
   const rawLink = document.getElementById("raw-doc-link");
   const docCard = document.getElementById("article-card");
   const docCache = new Map();
+  let docRequest = 0;
 
   async function showDoc(docName, { anchor = "", scroll = false, pushHash = true } = {}) {
-    const target = DOC_FILES.has(docName) ? docName : "README.md";
+    const target = [...DOC_FILES].find(name => name.toLowerCase() === docName.toLowerCase()) || "PAPER_REPORT.md";
+    const request = ++docRequest;
     for (const btn of document.querySelectorAll("[data-doc-tab]")) {
       const on = btn.getAttribute("data-doc-tab") === target;
       btn.classList.toggle("active", on);
@@ -1000,12 +1321,14 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
     try {
       if (!docCache.has(target)) docCache.set(target, await readDocument(target));
+      if (request !== docRequest) return;
       const doc = docCache.get(target);
       if (isRenderedHtml(doc.text, doc.contentType)) renderSafeHtml(intro, doc.text);
       else { intro.replaceChildren(); renderMarkdown(intro, parseMarkdown(doc.text)); }
     } catch {
+      if (request !== docRequest) return;
       intro.replaceChildren();
-      const note = add(intro, "p", "Read the article in ");
+      const note = add(intro, "p", "Read the report in ");
       add(note, "a", target).setAttribute("href", target);
       note.appendChild(document.createTextNode("."));
     }
@@ -1037,17 +1360,23 @@ window.addEventListener("DOMContentLoaded", async () => {
     const m = href.match(/^(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:#([\w-]+))?$/i);
     if (m) {
       ev.preventDefault();
-      const matched = [...DOC_FILES].find(d => d.toLowerCase() === m[1].toLowerCase()) || "README.md";
-      showDoc(matched, { anchor: m[2] || "", scroll: true });
+      showDoc(m[1], { anchor: m[2] || "", scroll: true });
     }
   });
+  const manifestDetails = document.getElementById("manifest-details");
+  document.querySelector('a[href="#manifest-details"]').addEventListener("click", () => {
+    manifestDetails.open = true;
+  });
+  if (location.hash === "#manifest-details") manifestDetails.open = true;
+
   window.addEventListener("hashchange", () => {
+    if (location.hash === "#manifest-details") manifestDetails.open = true;
     const m = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
     if (m) showDoc(m[1], { anchor: m[2] || "", scroll: true, pushHash: false });
   });
 
   const initMatch = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
-  await showDoc(initMatch ? initMatch[1] : "README.md", {
+  await showDoc(initMatch ? initMatch[1] : "PAPER_REPORT.md", {
     anchor: initMatch?.[2] || "",
     scroll: Boolean(initMatch),
     pushHash: false,
